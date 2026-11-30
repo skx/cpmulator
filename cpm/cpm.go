@@ -54,12 +54,6 @@ var (
 	// DefaultCCP contains the name of the default CCP to load.
 	DefaultCCP string = "ccp"
 
-	// DefaultInputDriver contains the name of the default console input driver.
-	DefaultInputDriver string = "term"
-
-	// DefaultOutputDriver contains the name of the default console output driver.
-	DefaultOutputDriver string = "adm-3a"
-
 	// DefaultPrinterPath contains the filename we log printer writes to.
 	DefaultPrinterPath string = "printer.log"
 
@@ -606,6 +600,21 @@ func New(options ...Option) (*CPM, error) {
 		return uint16(num & 0xFFFF)
 	}
 
+	// Setup a default input-driver.
+	//
+	// This needs to be in-place before any user init function
+	// calls "WithHostExec", as that modifies the input driver.
+	iDriver, err := consolein.New(DefaultInputDriver)
+	if err != nil {
+		return nil, err
+	}
+
+	// Setup a default output-driver if one was not configured.
+	oDriver, err := consoleout.New(DefaultOutputDriver)
+	if err != nil {
+		return nil, err
+	}
+
 	// Create the emulator object
 	tmp := &CPM{
 		BDOSSyscalls: bdos,
@@ -615,6 +624,8 @@ func New(options ...Option) (*CPM, error) {
 		dma:          DefaultDMAAddress,
 		drives:       make(map[string]string),
 		files:        make(map[string]FileCache),
+		input:        iDriver,
+		output:       oDriver,
 		log:          slog.Default(),
 		prnPath:      DefaultPrinterPath,
 		start:        0x0100,
@@ -629,24 +640,6 @@ func New(options ...Option) (*CPM, error) {
 		if err != nil {
 			return tmp, err
 		}
-	}
-
-	// Setup a default input-driver if one was not configured.
-	if tmp.input == nil {
-		iDriver, err := consolein.New(DefaultInputDriver)
-		if err != nil {
-			return nil, err
-		}
-		tmp.input = iDriver
-	}
-
-	// Setup a default output-driver if one was not configured.
-	if tmp.output == nil {
-		oDriver, err := consoleout.New(DefaultOutputDriver)
-		if err != nil {
-			return nil, err
-		}
-		tmp.output = oDriver
 	}
 
 	// Now return the configured structure.
