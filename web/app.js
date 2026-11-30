@@ -1,4 +1,4 @@
-// Create a new terminal object.
+// Create the terminal.
 const terminal = new Terminal({
     cols: 80,
     rows: 25,
@@ -7,38 +7,39 @@ const terminal = new Terminal({
     scrollback: 0,
 });
 
-// Setup focus by defaul.t
+// Make sure it has the focus.
 terminal.open(document.getElementById("terminal"));
 terminal.focus();
 
-// Send output to the javascript terminal.
-window.cpmulatorWrite = function(text) {
-    terminal.write(text);
+// Start the emulator in a separate worker.
+const emulator = new Worker("worker.js");
+
+// Receive output from Go.
+emulator.onmessage = function(event) {
+    const message = event.data;
+
+    switch (message.type) {
+    case "output":
+	terminal.write(message.data);
+	break;
+
+    case "error":
+	terminal.write("\r\nEmulator error:\r\n");
+	terminal.write(message.data);
+	break;
+    }
 };
 
-// Forward input from the javascript terminal to Go.
+// Forward keyboard input to the worker.
 terminal.onData(function(data) {
-    if (window.cpmulatorInput) {
-	    window.cpmulatorInput(data);
-    }
+    emulator.postMessage({
+	type: "input",
+	data: data
+    });
 });
 
-// Start the 1WebAssembly magic
-async function start() {
-    const go = new Go();
-
-    const response = await fetch("cpmulator.wasm");
-
-    const result = await WebAssembly.instantiateStreaming(
-	response,
-	go.importObject
-    );
-
-    go.run(result.instance);
-}
-
-// errors?
-start().catch(function(err) {
-    terminal.write("\r\nFailed to start cpmulator:\r\n");
-    terminal.write(String(err));
-});
+// Handle worker errors.
+emulator.onerror = function(err) {
+    terminal.write("\r\nWorker error:\r\n");
+    terminal.write(err.message);
+};
