@@ -585,18 +585,6 @@ func New(options ...Option) (*CPM, error) {
 		Fake:    true,
 	}
 
-	// Default output driver
-	oDriver, err := consoleout.New(DefaultOutputDriver)
-	if err != nil {
-		return nil, err
-	}
-
-	// Default input driver
-	iDriver, err := consolein.New(DefaultInputDriver)
-	if err != nil {
-		return nil, err
-	}
-
 	// Helper to return a number, if it is present in the environment
 	envNumber := func(name string, defValue uint16) uint16 {
 
@@ -627,8 +615,6 @@ func New(options ...Option) (*CPM, error) {
 		dma:          DefaultDMAAddress,
 		drives:       make(map[string]string),
 		files:        make(map[string]FileCache),
-		input:        iDriver, // default
-		output:       oDriver, // default
 		log:          slog.Default(),
 		prnPath:      DefaultPrinterPath,
 		start:        0x0100,
@@ -643,6 +629,24 @@ func New(options ...Option) (*CPM, error) {
 		if err != nil {
 			return tmp, err
 		}
+	}
+
+	// Setup a default input-driver if one was not configured.
+	if tmp.input == nil {
+		iDriver, err := consolein.New(DefaultInputDriver)
+		if err != nil {
+			return nil, err
+		}
+		tmp.input = iDriver
+	}
+
+	// Setup a default output-driver if one was not configured.
+	if tmp.output == nil {
+		oDriver, err := consoleout.New(DefaultOutputDriver)
+		if err != nil {
+			return nil, err
+		}
+		tmp.output = oDriver
 	}
 
 	// Now return the configured structure.
