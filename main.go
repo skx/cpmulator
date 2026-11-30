@@ -1,3 +1,5 @@
+//go:build !js && !wasm
+
 // cpmulator entry-point / driver
 
 package main
