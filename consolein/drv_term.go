@@ -1,3 +1,5 @@
+//go:build !js && !wasm
+
 // drv_term.go uses the Termbox library to handle console-based input.
 //
 // A goroutine is launched which collects any keyboard input and
