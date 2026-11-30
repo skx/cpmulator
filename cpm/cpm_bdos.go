@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"time"
@@ -713,11 +714,13 @@ func BdosSysCallFindFirst(cpm *CPM) error {
 	// Look in the correct location.
 	dir := cpm.drives[string(cpm.currentDrive+'A')]
 
-	// Find files in the FCB.
+	// Find files in the FCB - this will fail in wasm
 	res, err := fcbPtr.GetMatches(dir)
 	if err != nil {
-		setResult(cpm, 0xFF)
-		return nil
+		if strings.ToUpper(runtime.GOARCH) != "WASM" {
+			setResult(cpm, 0xFF)
+			return nil
+		}
 	}
 
 	// Add on any virtual files, by merging the drive.
