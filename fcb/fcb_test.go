@@ -213,11 +213,11 @@ func TestGetMatches(t *testing.T) {
 		return out[i].Name < out[j].Name
 	})
 
-	// The repository root only has main.go directly inside it that fits
-	// an 8.3 name (main_test.go is 9 characters before the dot, too long
-	// for a CP/M filename) - everything else lives in subdirectories,
+	// The repository root only has both main.go and main_js.go it that
+	// both fit as an 8.3 name (main_test.go is 9 characters before the dot,
+	// too long for a CP/M filename) - everything else lives in subdirectories,
 	// which must not be recursed into.
-	if len(out) != 1 {
+	if len(out) != 2 {
 		t.Fatalf("unexpected number of matches got %d", len(out))
 	}
 
