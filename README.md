@@ -372,7 +372,7 @@ For reference the memory map of our CP/M looks like this:
 
 There is now support for running cpmulator in a browser, but it has to be said that it is not as  useful as it might be, as there is no real support for a writeable filesystem.
 
-That said our emulator *does* allow binaries to be embedded within it, as our build process will automatically include files located within the [static/](static/) directory in our source tree.  This will allow you to ship an application with embedded commands, etc, although the big caveat is that the user cannot delete files, create new files, or edit files.
+That said our emulator *does* allow binaries to be embedded within it, as our build process will automatically include files located within the [static/](static/) directory in our source tree.  This will allow you to ship an application with embedded commands, etc, although the big caveat is that the WASM version of the emulator cannot delete files, create new files, or edit files.
 
 To build the WASM version of the emulator, and setup the output you can use the included `Makefile`:
 
@@ -380,14 +380,7 @@ To build the WASM version of the emulator, and setup the output you can use the 
 make wasm
 ```
 
-To test including a binary you could run this first, which will result in the user being able to execute "G:LIHOUSE" when they've opened the application:
-
-```
-cp -R dist/ static/G
-make wasm
-```
-
-Once you've built things, then you can serve the contents of `web/` over HTTP/HTTPS and interact with it as you'd expect.  **NOTE**: As we use a SharedArrayBuffer we need to ensure we serve two headers:
+Once you've built it then you can serve the contents of `web/` over HTTP/HTTPS and interact with it as you'd expect.  **NOTE**: As we use a SharedArrayBuffer we need to ensure we serve two headers:
 
 * `Cross-Origin-Opener-Policy: same-origin`
 * `Cross-Origin-Embedder-Policy: require-corp`
@@ -397,6 +390,12 @@ To ease this I've placed a trivial HTTP server alongside the client code:
 ```
 cd web
 python3 index.py
+```
+
+Run that, then open http://127.0.0.1:8000/ in your browser and you'll be presented with a command-prompt.  As there is a a simple text-based adventure game included beneath `static/G` you'll be able to run that by entering:
+
+```
+G:LIHOUSE
 ```
 
 
