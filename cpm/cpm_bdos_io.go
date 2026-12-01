@@ -646,7 +646,7 @@ func BdosSysCallMakeFile(cpm *CPM) error {
 	cacheKey := fcbPtr.GetCacheKey()
 	if obj, ok := cpm.files[cacheKey]; ok {
 		if obj.handle != nil {
-			if err := obj.handle.Close(); err != nil {
+			if err = obj.handle.Close(); err != nil {
 				cpm.log = cpm.log.With(
 					slog.Group("error", slog.String("message", err.Error())),
 				)
@@ -901,7 +901,7 @@ func BdosSysCallReadRand(cpm *CPM) error {
 	}
 
 	// Seek to the requested position.
-	if _, err := obj.handle.Seek(offset, io.SeekStart); err != nil {
+	if _, err = obj.handle.Seek(offset, io.SeekStart); err != nil {
 		setResult(cpm, 0xFF)
 		return nil
 	}
@@ -922,8 +922,8 @@ func BdosSysCallReadRand(cpm *CPM) error {
 	fcbPtr.SetSequentialOffset(offset)
 
 	// Recompute the extent record count.
-	if fi, err := obj.handle.Stat(); err == nil {
-		fcbPtr.RC = recordCountForExtent(fi.Size(), fcbPtr.Ex, fcbPtr.S2)
+	if fi2, err2 := obj.handle.Stat(); err2 == nil {
+		fcbPtr.RC = recordCountForExtent(fi2.Size(), fcbPtr.Ex, fcbPtr.S2)
 	}
 
 	// Update the FCB fields.
@@ -1168,7 +1168,7 @@ func BdosSysCallWriteRand(cpm *CPM) error {
 	padding := offset - fileSize
 
 	if padding > 0 {
-		if _, err := obj.handle.Seek(fileSize, io.SeekStart); err != nil {
+		if _, err2 := obj.handle.Seek(fileSize, io.SeekStart); err2 != nil {
 			setResult(cpm, 0xFF)
 			return nil
 		}
@@ -1178,8 +1178,8 @@ func BdosSysCallWriteRand(cpm *CPM) error {
 		for padding > 0 {
 			n := min(padding, int64(len(zeros)))
 
-			written, err := obj.handle.Write(zeros[:n])
-			if err != nil || written != int(n) {
+			written, err3 := obj.handle.Write(zeros[:n])
+			if err3 != nil || written != int(n) {
 				setResult(cpm, 0xFF)
 				return nil
 			}
@@ -1189,7 +1189,7 @@ func BdosSysCallWriteRand(cpm *CPM) error {
 	}
 
 	// Seek to the requested record.
-	if _, err := obj.handle.Seek(offset, io.SeekStart); err != nil {
+	if _, err2 := obj.handle.Seek(offset, io.SeekStart); err2 != nil {
 		setResult(cpm, 0xFF)
 		return nil
 	}

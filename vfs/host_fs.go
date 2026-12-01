@@ -70,17 +70,17 @@ func (h *HostFS) Create(name string) (File, error) {
 		return nil, err
 	}
 
-	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+	if err = os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return nil, err
 	}
 
-	f, err := os.OpenFile(
+	f, err2 := os.OpenFile(
 		path,
 		os.O_RDWR|os.O_CREATE|os.O_TRUNC,
 		0644,
 	)
-	if err != nil {
-		return nil, err
+	if err2 != nil {
+		return nil, err2
 	}
 
 	return f, nil
@@ -105,9 +105,9 @@ func (h *HostFS) Rename(oldName, newName string) error {
 		return err
 	}
 
-	newPath, err := h.resolve(newName)
-	if err != nil {
-		return err
+	newPath, err2 := h.resolve(newName)
+	if err2 != nil {
+		return err2
 	}
 
 	return os.Rename(oldPath, newPath)
