@@ -1055,7 +1055,7 @@ func (cpm *CPM) RunAutoExec(extra string) {
 	}
 }
 
-// SetOutputWrite changes the output writer to the given value.
+// SetOutputWriter changes the output writer to the given value.
 func (cpm *CPM) SetOutputWriter(w io.Writer) {
 	cpm.outputWriter = w
 	cpm.output.SetWriter(w)
