@@ -121,6 +121,7 @@ func (co *ConsoleOut) WriteString(str string) {
 	}
 }
 
+// SetWriter sets the given writer for our configured output driver.
 func (co *ConsoleOut) SetWriter(w io.Writer) {
 	co.driver.SetWriter(w)
 }
