@@ -17,8 +17,3 @@ var empty embed.FS
 func GetContent() embed.FS {
 	return content
 }
-
-// GetEmptyContent returns the embedded filesystem we store within this package which has no contents.
-func GetEmptyContent() embed.FS {
-	return empty
-}

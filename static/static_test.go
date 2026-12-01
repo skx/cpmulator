@@ -14,25 +14,21 @@ func TestStatic(t *testing.T) {
 		t.Fatalf("error reading contents")
 	}
 
-	// Ensure each file is a .COM files
+	// Ensure that we have _some_ .COM files.
+	//
+	// We might have .DAT files, or even the .empty
+	// markers.
+	count := 0
+
 	for _, entry := range files {
 		name := entry.Name()
-		if !strings.HasSuffix(name, ".COM") {
-			t.Fatalf("file '%s' is not a .COM file", name)
+		if strings.HasSuffix(name, ".COM") {
+			count++
 		}
 	}
-}
 
-// TestEmpty ensures we have no files.
-func TestEmpty(t *testing.T) {
-
-	// Read the subdirectory
-	files, err := GetEmptyContent().ReadDir(".")
-	if err != nil {
-		t.Fatalf("error reading contents")
+	if count < 5 {
+		t.Fatalf("We only found %d .COM files", count)
 	}
 
-	if len(files) != 0 {
-		t.Fatalf("got files, but expected none")
-	}
 }
