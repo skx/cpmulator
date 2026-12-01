@@ -3,18 +3,46 @@ package cpm
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"os"
 	"testing"
 	"time"
 
 	"github.com/skx/cpmulator/memory"
+	"github.com/skx/cpmulator/static"
+	"github.com/skx/cpmulator/vfs"
 )
+
+// newTestCPM creates a CP/M instance with the same host/embedded drive
+// layout used by the application.
+func newTestCPM(t *testing.T, options ...Option) (*CPM, error) {
+	t.Helper()
+
+	filesystem := vfs.New()
+	for _, drive := range "ABCDEFGHIJKLMNOP" {
+		host, err := vfs.NewHostFS(".")
+		if err != nil {
+			t.Fatalf("failed to create host filesystem for drive %c: %s", drive, err)
+		}
+
+		embeddedFS, err := fs.Sub(static.GetContent(), string(drive))
+		if err != nil {
+			t.Fatalf("failed to create embedded filesystem for drive %c: %s", drive, err)
+		}
+
+		embedded := vfs.NewEmbeddedFS(embeddedFS)
+		filesystem.Mount(byte(drive), vfs.NewOverlayFS(host, embedded))
+	}
+
+	options = append(options, WithVFS(filesystem))
+	return New(options...)
+}
 
 // TestSimple ensures the most basic program runs
 func TestSimple(t *testing.T) {
 
 	// Create a new CP/M helper
-	obj, err := New(WithOutputDriver("null"), WithInputDriver("stty"))
+	obj, err := newTestCPM(t, WithOutputDriver("null"), WithInputDriver("stty"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -118,17 +146,17 @@ func TestSimple(t *testing.T) {
 // TestBogusConstructor checks some of the constructor options fail as expected
 func TestBogusConstructor(t *testing.T) {
 
-	_, err := New(WithOutputDriver("bogus"))
+	_, err := newTestCPM(t, WithOutputDriver("bogus"))
 	if err == nil {
 		t.Fatalf("expected error, bogus console driver, got none")
 	}
 
-	_, err = New(WithInputDriver("bogus"))
+	_, err = newTestCPM(t, WithInputDriver("bogus"))
 	if err == nil {
 		t.Fatalf("expected error, bogus console driver, got none")
 	}
 
-	x, _ := New(WithInputDriver("stty"))
+	x, _ := newTestCPM(t, WithInputDriver("stty"))
 	sErr := x.IOSetup()
 	if sErr != nil {
 		t.Fatalf("failed to setup driver %s", sErr.Error())
@@ -142,7 +170,7 @@ func TestBogusConstructor(t *testing.T) {
 	}()
 
 	ctx := context.Background()
-	_, err = New(WithContext(ctx))
+	_, err = newTestCPM(t, WithContext(ctx))
 	if err != nil {
 		t.Fatalf("loading a context failed")
 	}
@@ -153,7 +181,7 @@ func TestLoadCCP(t *testing.T) {
 
 	// Create a new CP/M helper - valid
 	var obj *CPM
-	obj, err := New()
+	obj, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -164,7 +192,7 @@ func TestLoadCCP(t *testing.T) {
 	}
 
 	// Create a new CP/M helper - invalid
-	obj, err = New(WithCCP("ccp-invalid"))
+	obj, err = newTestCPM(t, WithCCP("ccp-invalid"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -179,7 +207,7 @@ func TestLoadCCP(t *testing.T) {
 // TestLogNoisy tests that functions are updated appropriately.
 func TestLogNoisy(t *testing.T) {
 
-	obj, err := New()
+	obj, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CP/M object")
 	}
@@ -220,7 +248,7 @@ func TestLogNoisy(t *testing.T) {
 // TestCPMCoverage is just coverage messup
 func TestCPMCoverage(t *testing.T) {
 
-	obj, err := New()
+	obj, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CP/M object")
 	}
@@ -263,7 +291,7 @@ func TestCPMCoverage(t *testing.T) {
 // TestAutoExec tests that we have our autoexec.sub handling working.
 func TestAutoExec(t *testing.T) {
 
-	obj, err := New()
+	obj, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CP/M object")
 	}
@@ -320,7 +348,7 @@ func TestAutoExec(t *testing.T) {
 func TestHostExec(t *testing.T) {
 
 	// Create a new CP/M helper
-	obj, err := New(WithOutputDriver("null"), WithHostExec("!#!"))
+	obj, err := newTestCPM(t, WithOutputDriver("null"), WithHostExec("!#!"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -334,7 +362,7 @@ func TestHostExec(t *testing.T) {
 func TestAddressOveride(t *testing.T) {
 
 	// Create a new CP/M helper - default
-	obj, err := New(WithOutputDriver("null"))
+	obj, err := newTestCPM(t, WithOutputDriver("null"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -345,7 +373,7 @@ func TestAddressOveride(t *testing.T) {
 
 	// Create a new CP/M helper - with env set
 	t.Setenv("BDOS_ADDRESS", "0x1234")
-	obj, err = New(WithOutputDriver("null"))
+	obj, err = newTestCPM(t, WithOutputDriver("null"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -356,7 +384,7 @@ func TestAddressOveride(t *testing.T) {
 
 	// Create a new CP/M helper - with bogus env set
 	t.Setenv("BDOS_ADDRESS", "steve")
-	obj, err = New(WithOutputDriver("null"))
+	obj, err = newTestCPM(t, WithOutputDriver("null"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -370,7 +398,7 @@ func TestAddressOveride(t *testing.T) {
 func TestOut(t *testing.T) {
 
 	// Create a new CP/M helper - default
-	obj, err := New(WithOutputDriver("null"))
+	obj, err := newTestCPM(t, WithOutputDriver("null"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -388,7 +416,7 @@ func TestOut(t *testing.T) {
 func TestHalt(t *testing.T) {
 
 	// Create a new CP/M helper
-	obj, err := New()
+	obj, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -445,7 +473,7 @@ func TestDefaultDrivers(t *testing.T) {
 	DefaultInputDriver = "fake"
 
 	// Create a new CP/M helper
-	_, err := New()
+	_, err := newTestCPM(t)
 	if err == nil {
 		t.Fatalf("Expected error, but got none")
 	}
@@ -455,7 +483,7 @@ func TestDefaultDrivers(t *testing.T) {
 	DefaultOutputDriver = "fake"
 
 	// Create a new CP/M helper
-	_, err = New()
+	_, err = newTestCPM(t)
 	if err == nil {
 		t.Fatalf("Expected error, but got none")
 	}
@@ -471,7 +499,7 @@ func TestTimeout(t *testing.T) {
 	defer cancel()
 
 	// Create a new CP/M helper
-	obj, err := New(WithContext(ctx))
+	obj, err := newTestCPM(t, WithContext(ctx))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}

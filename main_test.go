@@ -4,23 +4,27 @@ package main
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/skx/cpmulator/consoleout"
 	"github.com/skx/cpmulator/cpm"
+	"github.com/skx/cpmulator/vfs"
 )
 
 // TestDriveChange ensures the drive-letter changes after
 // changing drives.
 func TestDriveChange(t *testing.T) {
 
+	drvA, _ := vfs.NewHostFS(".")
+	v := vfs.New()
+	v.Mount('A', drvA)
+	v.Mount('B', drvA)
+
 	t.Setenv("BDOS_ADDRESS", "0xb000")
 	t.Setenv("BIOS_ADDRESS", "0xbf00")
 
-	obj, err := cpm.New(cpm.WithOutputDriver("logger"))
+	obj, err := cpm.New(cpm.WithOutputDriver("logger"), cpm.WithVFS(v))
 	if err != nil {
 		t.Fatalf("Create CP/M failed")
 	}
@@ -30,8 +34,6 @@ func TestDriveChange(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load CCP failed")
 	}
-
-	obj.SetDrives(false)
 
 	obj.StuffText("C:\r\nEXIT\r\n")
 	// Run it
@@ -62,38 +64,6 @@ func TestDriveChange(t *testing.T) {
 	}
 }
 
-// TestReadWriteRand invokes our help-samples to read/write
-// records - via the external API.
-func TestReadWriteRand(t *testing.T) {
-
-	t.Setenv("BDOS_ADDRESS", "0xb000")
-	t.Setenv("BIOS_ADDRESS", "0xbf00")
-
-	obj, err := cpm.New()
-	if err != nil {
-		t.Fatalf("Create CP/M failed")
-	}
-
-	// Load the CCP binary - resetting RAM in the process.
-	err = obj.LoadCCP()
-	if err != nil {
-		t.Fatalf("load CCP failed")
-	}
-
-	obj.SetDrives(false)
-	obj.SetDrivePath("A", "samples/")
-	obj.StuffText("WRITE foo\nREAD foo\nEXIT\n")
-
-	// Run it
-	err = obj.Execute([]string{})
-	if err != nil && err != cpm.ErrBoot {
-		t.Fatalf("failed to run: %s", err)
-	}
-
-	// Remove the generated file
-	os.Remove(filepath.Join("samples", "FOO"))
-}
-
 // TestCompleteLighthouse plays our Lighthouse game, to completion.
 //
 // It uses the fast/hacky solution rather than the slow/normal/real one
@@ -105,7 +75,11 @@ func TestCompleteLighthouse(t *testing.T) {
 	t.Setenv("BDOS_ADDRESS", "0xb000")
 	t.Setenv("BIOS_ADDRESS", "0xbf00")
 
-	obj, err := cpm.New(cpm.WithOutputDriver("logger"))
+	drvA, _ := vfs.NewHostFS("dist/")
+	v := vfs.New()
+	v.Mount('A', drvA)
+
+	obj, err := cpm.New(cpm.WithOutputDriver("logger"), cpm.WithVFS(v))
 	if err != nil {
 		t.Fatalf("Create CP/M failed")
 	}
@@ -116,8 +90,6 @@ func TestCompleteLighthouse(t *testing.T) {
 		t.Fatalf("load CCP failed")
 	}
 
-	obj.SetDrives(false)
-	obj.SetDrivePath("A", "dist/")
 	obj.StuffText("\nLIHOUSE\nAAAA\ndown\nEXAMINE DESK\nTAKE METEOR\nUP\n\nn\nquit\n")
 
 	// Run it

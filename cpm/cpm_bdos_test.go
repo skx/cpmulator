@@ -16,7 +16,7 @@ import (
 func TestConsoleInput(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("11.log"), WithInputDriver("term"))
+	c, err := newTestCPM(t, WithPrinterPath("11.log"), WithInputDriver("term"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -102,7 +102,7 @@ func TestConsoleInput(t *testing.T) {
 func TestErrorReading(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("11.log"), WithInputDriver("error"))
+	c, err := newTestCPM(t, WithPrinterPath("11.log"), WithInputDriver("error"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -148,7 +148,7 @@ func TestErrorReading(t *testing.T) {
 // TestUnimplemented tests that we can detect unimplemented calls
 func TestUnimplemented(t *testing.T) {
 	// Create a new helper
-	c, err := New(WithPrinterPath("12.log"))
+	c, err := newTestCPM(t, WithPrinterPath("12.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -202,7 +202,7 @@ func TestUnimplemented(t *testing.T) {
 // TestBoot  ensures that a "jmp 0x0000" ends the emulation
 func TestBoot(t *testing.T) {
 	// Create a new helper
-	c, err := New(WithPrinterPath("13.log"))
+	c, err := newTestCPM(t, WithPrinterPath("13.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -257,7 +257,7 @@ func TestBoot(t *testing.T) {
 // TestFind invokes FindFirst and FindNext
 func TestFind(t *testing.T) {
 	// Create a new helper
-	c, err := New(WithPrinterPath("14.log"))
+	c, err := newTestCPM(t, WithPrinterPath("14.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -399,7 +399,7 @@ func TestFind(t *testing.T) {
 func TestReadLine(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("15.log"))
+	c, err := newTestCPM(t, WithPrinterPath("15.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -453,7 +453,7 @@ func TestReadLine(t *testing.T) {
 func TestDriveGetSet(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("16.log"))
+	c, err := newTestCPM(t, WithPrinterPath("16.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -504,7 +504,7 @@ func TestDriveGetSet(t *testing.T) {
 func TestSetDMA(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("16.log"))
+	c, err := newTestCPM(t, WithPrinterPath("16.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -529,7 +529,7 @@ func TestSetDMA(t *testing.T) {
 func TestUserNumber(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("17.log"))
+	c, err := newTestCPM(t, WithPrinterPath("17.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -566,7 +566,7 @@ func TestDriveReset(t *testing.T) {
 
 	getState := func() uint8 {
 		// Create a new helper
-		c, err := New(WithPrinterPath("19.log"))
+		c, err := newTestCPM(t, WithPrinterPath("19.log"))
 		if err != nil {
 			t.Fatalf("failed to create CPM")
 		}
@@ -618,7 +618,7 @@ func TestFileSize(t *testing.T) {
 	}
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("20.log"))
+	c, err := newTestCPM(t, WithPrinterPath("20.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -672,7 +672,7 @@ func TestFileSize(t *testing.T) {
 func TestIOByte(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("21.log"))
+	c, err := newTestCPM(t, WithPrinterPath("21.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -719,7 +719,7 @@ func TestBDOSCoverage(t *testing.T) {
 
 	// Create a new helper - redirect the printer log because
 	// we'll be invoking BdosSysCallPrinterWrite
-	c, err := New(WithPrinterPath(file.Name()))
+	c, err := newTestCPM(t, WithPrinterPath(file.Name()))
 
 	if err != nil {
 		t.Fatalf("failed to create CPM")
@@ -798,7 +798,7 @@ func TestBDOSCoverage(t *testing.T) {
 func TestMakeFile(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("23.log"))
+	c, err := newTestCPM(t, WithPrinterPath("23.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -869,7 +869,7 @@ func TestMakeFile(t *testing.T) {
 func TestCloseDollar(t *testing.T) {
 
 	// Create a new helper
-	c, err := New()
+	c, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -948,7 +948,7 @@ func TestCloseDollar(t *testing.T) {
 func TestDelete(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("24.log"))
+	c, err := newTestCPM(t, WithPrinterPath("24.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -995,7 +995,7 @@ func TestDelete(t *testing.T) {
 func TestRename(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("25.log"))
+	c, err := newTestCPM(t, WithPrinterPath("25.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1020,9 +1020,9 @@ func TestRename(t *testing.T) {
 	fcbPtr.Drive = 3
 	c.Memory.SetRange(0x0200, fcbPtr.AsBytes()...)
 
-	// Dst
+	// Dst - same drive, of course
 	dstPtr := fcb.FromString("AFTER")
-	dstPtr.Drive = 6
+	dstPtr.Drive = 3
 	c.Memory.SetRange(0x0200+16, dstPtr.AsBytes()...)
 
 	// Call the rename function
@@ -1033,7 +1033,7 @@ func TestRename(t *testing.T) {
 	}
 
 	if c.CPU.States.AF.Hi != 0x00 {
-		t.Fatalf("rename failed")
+		t.Fatalf("rename failed, got %d", c.CPU.States.AF.Hi)
 	}
 	if fileExists("BEFORE") {
 		t.Fatalf("file still exists")
@@ -1045,6 +1045,27 @@ func TestRename(t *testing.T) {
 	// Delete both files, if present.
 	os.Remove("BEFORE")
 	os.Remove("AFTER")
+
+	// Src
+	fcbPtr = fcb.FromString(name)
+	fcbPtr.Drive = 3
+	c.Memory.SetRange(0x0200, fcbPtr.AsBytes()...)
+
+	// Dst - same drive, of course
+	dstPtr = fcb.FromString("AFTER")
+	dstPtr.Drive = 4
+	c.Memory.SetRange(0x0200+16, dstPtr.AsBytes()...)
+
+	// Call the rename function
+	c.CPU.States.DE.SetU16(0x0200)
+	err = BdosSysCallRenameFile(c)
+	if err != nil {
+		t.Fatalf("error calling CP/M")
+	}
+
+	if c.CPU.States.AF.Hi != 0xFF {
+		t.Fatalf("rename was expected to fail, but got %d", c.CPU.States.AF.Hi)
+	}
 
 	// Try to rename to a file that can't work
 	dstPtr = fcb.FromString("/.>/>dsd:")
@@ -1067,7 +1088,7 @@ func TestRename(t *testing.T) {
 func TestWriteFile(t *testing.T) {
 
 	// Create a new helper
-	c, err := New(WithPrinterPath("26.log"))
+	c, err := newTestCPM(t, WithPrinterPath("26.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1186,7 +1207,7 @@ func TestWriteFile(t *testing.T) {
 // bound, once a sequential write crosses a 16KB extent boundary.
 func TestWriteFileExtentCrossing(t *testing.T) {
 
-	c, err := New(WithPrinterPath("26.log"))
+	c, err := newTestCPM(t, WithPrinterPath("26.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1242,7 +1263,7 @@ func TestWriteFileExtentCrossing(t *testing.T) {
 func TestReadFile(t *testing.T) {
 
 	// Create a new helper
-	c, err := New()
+	c, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1271,7 +1292,7 @@ func TestReadFile(t *testing.T) {
 // crosses a 16KB extent boundary.
 func TestReadFileExtentCrossing(t *testing.T) {
 
-	c, err := New(WithPrinterPath("26.log"))
+	c, err := newTestCPM(t, WithPrinterPath("26.log"))
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1348,7 +1369,7 @@ func TestReadFileExtentCrossing(t *testing.T) {
 // TestFileOpen ensures we can open files.
 func TestFileOpen(t *testing.T) {
 	// Create a new helper
-	c, err := New()
+	c, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1426,7 +1447,7 @@ func TestFileOpen(t *testing.T) {
 func TestRead(t *testing.T) {
 
 	// Create a new helper
-	c, err := New()
+	c, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1520,7 +1541,7 @@ func TestRead(t *testing.T) {
 // file.  Not 06.  This is required for turbo pascal.
 func TestReadRandPastEOF(t *testing.T) {
 
-	c, err := New()
+	c, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1560,7 +1581,7 @@ func TestReadRandPastEOF(t *testing.T) {
 func TestTicks(t *testing.T) {
 
 	// Create a new helper
-	c, err := New()
+	c, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1601,7 +1622,7 @@ func TestTicks(t *testing.T) {
 func TestFileCache(t *testing.T) {
 
 	// Create a new helper
-	c, err := New()
+	c, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1689,7 +1710,7 @@ func TestFileCache(t *testing.T) {
 func TestExecOutput(t *testing.T) {
 
 	// Create a new helper
-	c, err := New()
+	c, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1745,7 +1766,7 @@ func TestIssue241(t *testing.T) {
 	}
 
 	// Create a new helper
-	c, err := New()
+	c, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
@@ -1812,7 +1833,7 @@ func TestIssue242(t *testing.T) {
 	}
 
 	// Create a new helper
-	c, err := New()
+	c, err := newTestCPM(t)
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
