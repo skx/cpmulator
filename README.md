@@ -392,7 +392,7 @@ Once you've built things, then you can serve the contents of `web/` over HTTP/HT
 * `Cross-Origin-Opener-Policy: same-origin`
 * `Cross-Origin-Embedder-Policy: require-corp`
 
-To ease this I've placed a trivial HTTP server beneath web:
+To ease this I've placed a trivial HTTP server alongside the client code:
 
 ```
 cd web
