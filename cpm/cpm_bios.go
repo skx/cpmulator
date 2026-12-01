@@ -7,7 +7,6 @@
 package cpm
 
 import (
-	"embed"
 	"fmt"
 	"os"
 	"strings"
@@ -471,9 +470,7 @@ func BiosSysCallReserved1(cpm *CPM) error {
 		switch de {
 
 		case 0x0001:
-			// Just filesystem
-			cpm.static = embed.FS{}
-			cpm.output.WriteString("The embedded filesystem has been disabled.\r\n")
+			cpm.output.WriteString("TODO: Static filesystem cannot be disabled yet.\r\n")
 
 		case 0x0002:
 			// Just BIOS
@@ -486,22 +483,22 @@ func BiosSysCallReserved1(cpm *CPM) error {
 
 		case 0x0003:
 			// Both
-			cpm.static = embed.FS{}
 			cpm.BIOSSyscalls[31] = Handler{
 				Desc:    "RESERVE1_DISABLED",
 				Handler: BiosSysCallReserved1NOP,
 				Fake:    true,
 			}
 			cpm.output.WriteString("The embedded filesystem and our BIOS extensions have been disabled.\r\n")
+			cpm.output.WriteString("TODO: Static filesystem cannot be disabled yet.\r\n")
 
 		case 0x0004:
 			// Both, but quietly.
-			cpm.static = embed.FS{}
 			cpm.BIOSSyscalls[31] = Handler{
 				Desc:    "RESERVE1_DISABLED",
 				Handler: BiosSysCallReserved1NOP,
 				Fake:    true,
 			}
+			cpm.output.WriteString("TODO: Static filesystem cannot be disabled yet.\r\n")
 		default:
 			cpm.output.WriteString(fmt.Sprintf("Unknown action for the disable BIOS function: %04X\r\n", de))
 		}
