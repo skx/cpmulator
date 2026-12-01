@@ -33,6 +33,18 @@ func (w browserWriter) Write(p []byte) (int, error) {
 }
 
 func main() {
+	output := browserWriter{}
+
+	// Create a new emulator object.
+	obj, err := cpm.New(
+		cpm.WithInputDriver("browser"),
+		cpm.WithCCP("ccpz"),
+		cpm.WithOutputDriver("ansi"),
+	)
+	if err != nil {
+		fmt.Fprintf(output, "\r\nError creating emulator: %s\r\n", err)
+		return
+	}
 
 	//
 	// So we have two plugins in our system:
@@ -50,19 +62,7 @@ func main() {
 	// above which will be used for INPUT.  Even though it is a writer, and
 	// even though it is ensuring OUTPUT is displayed.
 	//
-	output := browserWriter{}
 	consolein.SetWriter(output)
-
-	// Create a new emulator object.
-	obj, err := cpm.New(
-		cpm.WithInputDriver("browser"),
-		cpm.WithCCP("ccpz"),
-		cpm.WithOutputDriver("ansi"),
-	)
-	if err != nil {
-		fmt.Fprintf(output, "\r\nError creating emulator: %s\r\n", err)
-		return
-	}
 
 	//
 	// Redirect the ANSI output driver to our browser writer.
@@ -74,7 +74,7 @@ func main() {
 	// This is the other half of the output pair, after the
 	// echo()ing of the input read from the console input system.
 	//
-	obj.GetOutputDriver().SetWriter(output)
+	obj.SetOutputWriter(output)
 	if err := obj.IOSetup(); err != nil {
 		fmt.Fprintf(output, "\r\nInput initialisation failed: %s\r\n", err)
 		return

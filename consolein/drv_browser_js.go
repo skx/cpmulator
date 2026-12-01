@@ -1,8 +1,11 @@
 //go:build js && wasm
 
+// Use a shared (circular) buffer for reading keyboard input.
+
 package consolein
 
 import (
+	"fmt"
 	"syscall/js"
 )
 
@@ -13,57 +16,49 @@ var (
 
 // BrowserInput is our input-driver, for use via javascript.
 type BrowserInput struct {
-
-	// input is the channel for receiving input
-	input chan byte
-
-	// callback is the function we expose to receive input
-	callback js.Func
+	state   js.Value
+	data    js.Value
+	atomics js.Value
+	size    int
 }
 
 // NewBrowserInput creates a new instance of this object.
 func NewBrowserInput() *BrowserInput {
-	return &BrowserInput{
-		input: make(chan byte, 4096),
-	}
+	return &BrowserInput{}
 }
 
 // Setup configures the callback to receive input.
 func (b *BrowserInput) Setup() error {
-	// Expose a function to JavaScript which accepts keyboard input.
-	b.callback = js.FuncOf(func(this js.Value, args []js.Value) any {
-		if len(args) == 0 {
-			return nil
-		}
 
-		data := args[0].String()
+	// Get the shared buffer we read input from.
+	buffer := js.Global().Get("cpmulatorInputBuffer")
+	if buffer.IsUndefined() || buffer.IsNull() {
+		return fmt.Errorf("shared browser input buffer not found")
+	}
 
-		for i := 0; i < len(data); i++ {
-			select {
-			case b.input <- data[i]:
-			default:
-				// Don't block the JavaScript event handler.
-			}
-		}
+	// First two Int32 values are the read/write positions.
+	b.state = js.Global().Get("Int32Array").New(buffer)
 
-		return nil
-	})
+	// Character data starts after the two Int32 values.
+	b.size = buffer.Get("byteLength").Int() - 8
+	b.data = js.Global().Get("Uint8Array").New(buffer, 8, b.size)
 
-	js.Global().Set("cpmulatorInput", b.callback)
+	b.atomics = js.Global().Get("Atomics")
 
 	return nil
 }
 
-// TearDown cleans up the calllback we've added.
+// TearDown cleans up the driver.
 func (b *BrowserInput) TearDown() error {
-	js.Global().Set("cpmulatorInput", js.Undefined())
-	b.callback.Release()
 	return nil
 }
 
 // PendingInput returns true if there is pending input from the browser.
 func (b *BrowserInput) PendingInput() bool {
-	return len(b.input) > 0
+	read := b.atomics.Call("load", b.state, 0).Int()
+	write := b.atomics.Call("load", b.state, 1).Int()
+
+	return read != write
 }
 
 // BlockForCharacterNoEcho returns the next input character available, blocking until
@@ -71,8 +66,23 @@ func (b *BrowserInput) PendingInput() bool {
 //
 // NOTE: This function should not echo keystrokes which are entered.
 func (b *BrowserInput) BlockForCharacterNoEcho() (byte, error) {
-	c := <-b.input
-	return c, nil
+	for {
+		read := b.atomics.Call("load", b.state, 0).Int()
+		write := b.atomics.Call("load", b.state, 1).Int()
+
+		if read != write {
+			c := byte(b.data.Index(read).Int())
+
+			next := (read + 1) % b.size
+			b.atomics.Call("store", b.state, 0, next)
+
+			return c, nil
+		}
+
+		// Wait until the browser writes another character.
+		// This is running inside a worker, so blocking is allowed.
+		b.atomics.Call("wait", b.state, 1, write)
+	}
 }
 
 // GetName is part of the module API, and returns the name of this driver.
