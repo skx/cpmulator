@@ -25,6 +25,9 @@ A companion repository contains a collection of vintage CP/M software you can us
 * [https://github.com/davidly/cpm_compilers](https://github.com/davidly/cpm_compilers)
 
 
+As an experimental feature it is now possible to compile the emulator to WASM, which lets you run CP/M binaries inside your browser see [#WASM](the later WASM section) for details.
+
+
 
 
 # Installation & Versioning
@@ -361,6 +364,40 @@ For reference the memory map of our CP/M looks like this:
 * 0xDE00 - The CCP
 * 0xF000 - The BDOS (fake)
 * 0xFE00 - The BIOS (fake)
+
+
+
+
+# WASM Option
+
+There is now support for running cpmulator in a browser, but it has to be said that it is not as  useful as it might be, as there is no real support for a writeable filesystem.
+
+That said our emulator *does* allow binaries to be embedded within it, as our build process will automatically include files located within the [static/](static/) directory in our source tree.  This will allow you to ship an application with embedded commands, etc, although the big caveat is that the user cannot delete files, create new files, or edit files.
+
+To build the WASM version of the emulator, and setup the output you can use the included `Makefile`:
+
+```
+make wasm
+```
+
+To test including a binary you could run this first, which will result in the user being able to execute "G:LIHOUSE" when they've opened the application:
+
+```
+cp -R dist/ static/G
+make wasm
+```
+
+Once you've built things, then you can serve the contents of `web/` over HTTP/HTTPS and interact with it as you'd expect.  **NOTE**: As we use a SharedArrayBuffer we need to ensure we serve two headers:
+
+* `Cross-Origin-Opener-Policy: same-origin`
+* `Cross-Origin-Embedder-Policy: require-corp`
+
+To ease this I've placed a trivial HTTP server beneath web:
+
+```
+cd web
+python3 index.py
+```
 
 
 
