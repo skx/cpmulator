@@ -96,5 +96,6 @@ func (v *VFS) Drive(drive byte) (FS, error) {
 var (
 	_ FS   = (*HostFS)(nil)
 	_ FS   = (*EmbeddedFS)(nil)
+	_ FS   = (*OverlayFS)(nil)
 	_ File = (*embeddedFile)(nil)
 )
