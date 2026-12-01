@@ -2,3 +2,5 @@ cpmulator
 cpmulator-*
 *.exe
 test/*.out
+web/cpmulator.wasm
+web/wasm_exec.js

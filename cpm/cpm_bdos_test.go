@@ -310,7 +310,7 @@ func TestFind(t *testing.T) {
 		found++
 	}
 
-	if found != 5 {
+	if found != 6 {
 		t.Fatalf("found wrong number of files, got %d", found)
 	}
 

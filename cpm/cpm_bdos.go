@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"time"
@@ -511,12 +512,12 @@ func BdosSysCallFileOpen(cpm *CPM) error {
 		// Save the file handle in our cache.
 		cpm.files[fcbPtr.GetCacheKey()] = FileCache{name: fileName, handle: nil}
 
-		// Get file size, in blocks
-		fLen := uint8(len(virt) / blkSize)
-
 		// Set record-count
-		fcbPtr.RC = min(fLen, maxRC)
-
+		fcbPtr.RC = recordCountForExtent(
+			int64(len(virt)),
+			fcbPtr.Ex,
+			fcbPtr.S2,
+		)
 		// Update the FCB in memory.
 		cpm.Memory.SetRange(ptr, fcbPtr.AsBytes()...)
 
@@ -713,11 +714,13 @@ func BdosSysCallFindFirst(cpm *CPM) error {
 	// Look in the correct location.
 	dir := cpm.drives[string(cpm.currentDrive+'A')]
 
-	// Find files in the FCB.
+	// Find files in the FCB - this will fail in wasm
 	res, err := fcbPtr.GetMatches(dir)
 	if err != nil {
-		setResult(cpm, 0xFF)
-		return nil
+		if strings.ToUpper(runtime.GOARCH) != "WASM" {
+			setResult(cpm, 0xFF)
+			return nil
+		}
 	}
 
 	// Add on any virtual files, by merging the drive.
@@ -1634,23 +1637,33 @@ func BdosSysCallReadRand(cpm *CPM) error {
 			return nil
 		}
 
-		// Get the record to read
-		offset := fcbPtr.GetRandomOffset()
+		// Get the record to read, converted to a byte offset.
+		offset := fcbPtr.GetRandomOffset() * blkSize
 
-		// copy each appropriate byte into the data-area
-		i := 0
+		// Assume success.
 		var res uint8
-		for i < blkSize {
-			if int(offset)+i < len(file) {
-				data[i] = file[int(offset)+i]
+
+		// Copy the requested record into the DMA area.
+		for i := 0; i < blkSize; i++ {
+			pos := offset + int64(i)
+
+			if pos < int64(len(file)) {
+				data[i] = file[pos]
 			} else {
+				data[i] = 0x1A
 				res = 0x01
 			}
-			i++
 		}
 
-		// Copy the data to the DMA area
+		// Copy the data to the DMA area.
 		cpm.Memory.SetRange(cpm.dma, data...)
+
+		// Update the sequential position to match the random read.
+		fcbPtr.SetSequentialOffset(offset)
+
+		cpm.Memory.Set(ptr+fcb.OffsetEx, fcbPtr.Ex)
+		cpm.Memory.Set(ptr+fcb.OffsetS2, fcbPtr.S2)
+		cpm.Memory.Set(ptr+fcb.OffsetCr, fcbPtr.Cr)
 
 		setResult(cpm, res)
 		return nil

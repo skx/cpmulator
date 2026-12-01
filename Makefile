@@ -8,7 +8,7 @@
 ###
 
 
-ALL: ccp static cpmulator
+ALL: ccp static cpmulator wasm
 
 
 #
@@ -19,11 +19,20 @@ ccp: $(wildcard ccp/*.ASM)
 	cd ccp && make
 
 #
+# Cleanup
+#
+.PHONY: clean
+clean:
+	rm -f cpmulator web/cpmulator.wasm web/wasm_exec.js
+
+
+#
 # Static helpers are fast to build.
 #
 .PHONY: static
 static: $(wildcard ccp/*.z80)
 	cd static && make
+
 
 #
 # Run the end to end tests
@@ -31,6 +40,7 @@ static: $(wildcard ccp/*.z80)
 .PHONY: test
 test:
 	./test/run-tests.sh
+
 
 #
 # Run the golang tests
@@ -46,3 +56,11 @@ tests:
 #
 cpmulator: $(wildcard *.go */*.go) ccp
 	go build .
+
+
+#
+# WASM: Build the executable, and copy the runtime.
+#
+wasm: $(wildcard *.go */*.go) ccp
+	GOOS=js GOARCH=wasm go build -o web/cpmulator.wasm
+	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" web/

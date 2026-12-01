@@ -8,6 +8,7 @@ package consolein
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -22,6 +23,9 @@ var ErrInterrupted error = fmt.Errorf("INTERRUPTED")
 // function needs to write some output to the console.  As that would be a layering
 // violation it is handled indirectly.
 var ErrShowOutput error = fmt.Errorf("SHOW_OUTPUT")
+
+// consoleWriter is where echo'd characters are sent.
+var consoleWriter io.Writer = os.Stdout
 
 // ConsoleInput is the interface that must be implemented by anything
 // that wishes to be used as an input driver.
@@ -230,7 +234,7 @@ func (co *ConsoleIn) BlockForCharacterWithEcho() (byte, error) {
 	}
 
 	c, err := co.driver.BlockForCharacterNoEcho()
-	fmt.Printf("%c", c)
+	fmt.Fprintf(consoleWriter, "%c", c)
 	return c, err
 }
 
@@ -252,7 +256,7 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 	eraseInput := func() {
 		for len(text) > 0 {
 			text = text[:len(text)-1]
-			fmt.Printf("\b \b")
+			fmt.Fprintf(consoleWriter, "\b \b")
 		}
 	}
 
@@ -291,7 +295,7 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 				if len(history)-offset < len(history) {
 					// replace with a suitable value, and show it
 					text = history[len(history)-offset]
-					fmt.Printf("%s", text)
+					fmt.Fprintf(consoleWriter, "%s", text)
 				}
 			}
 			continue
@@ -308,7 +312,7 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 
 			// replace with a suitable value, and show it
 			text = history[len(history)-offset]
-			fmt.Printf("%s", text)
+			fmt.Fprintf(consoleWriter, "%s", text)
 
 			continue
 		}
@@ -359,7 +363,7 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 			// remove the character from our text, and overwrite on the console
 			if len(text) > 0 {
 				text = text[:len(text)-1]
-				fmt.Printf("\b \b")
+				fmt.Fprintf(consoleWriter, "\b \b")
 			}
 			continue
 		}
@@ -372,7 +376,7 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 
 		// Finally if it was a printable character we'll keep it.
 		if unicode.IsPrint(rune(x)) {
-			fmt.Printf("%c", x)
+			fmt.Fprintf(consoleWriter, "%c", x)
 			text += string(x)
 		}
 	}
@@ -444,4 +448,10 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 
 	// Return the text
 	return text, nil
+}
+
+// SetWriter changes where the echoed input is written, and matches the pattern
+// from our output plugin(s).
+func SetWriter(w io.Writer) {
+	consoleWriter = w
 }

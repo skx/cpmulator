@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>cpmulator</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+  <style>
+   body {
+     background: #111;
+     color: white;
+     margin: 0;
+     padding: 20px;
+   }
+   #terminal {
+     width: 100%;
+     height: 90vh;
+     overflow: hidden !important;
+   }
+   #footer {
+     text-align: right;
+     width: 100%;
+   }
+   .xterm .xterm-viewport {
+     width: initial !important;
+     height: initial !important;
+   }
+  </style>
+</head>
+<body>
+  <h2>cpmulator</h2>
+  <div id="terminal"></div>
+  <p id="footer"><a href="https://github.com/skx/cpmulator">skx/cpmulator</a></p>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -12,6 +12,7 @@ import (
 	"embed"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -53,12 +54,6 @@ var (
 
 	// DefaultCCP contains the name of the default CCP to load.
 	DefaultCCP string = "ccp"
-
-	// DefaultInputDriver contains the name of the default console input driver.
-	DefaultInputDriver string = "term"
-
-	// DefaultOutputDriver contains the name of the default console output driver.
-	DefaultOutputDriver string = "adm-3a"
 
 	// DefaultPrinterPath contains the filename we log printer writes to.
 	DefaultPrinterPath string = "printer.log"
@@ -153,6 +148,9 @@ type CPM struct {
 	// output contains the handle to the dynamically loaded driver which may
 	// be used for writing characters to the console.
 	output *consoleout.ConsoleOut
+
+	// outputWriter is what we set our output with.
+	outputWriter io.Writer
 
 	// dma contains the address of the DMA area in RAM.
 	//
@@ -585,18 +583,6 @@ func New(options ...Option) (*CPM, error) {
 		Fake:    true,
 	}
 
-	// Default output driver
-	oDriver, err := consoleout.New(DefaultOutputDriver)
-	if err != nil {
-		return nil, err
-	}
-
-	// Default input driver
-	iDriver, err := consolein.New(DefaultInputDriver)
-	if err != nil {
-		return nil, err
-	}
-
 	// Helper to return a number, if it is present in the environment
 	envNumber := func(name string, defValue uint16) uint16 {
 
@@ -618,6 +604,21 @@ func New(options ...Option) (*CPM, error) {
 		return uint16(num & 0xFFFF)
 	}
 
+	// Setup a default input-driver.
+	//
+	// This needs to be in-place before any user init function
+	// calls "WithHostExec", as that modifies the input driver.
+	iDriver, err := consolein.New(DefaultInputDriver)
+	if err != nil {
+		return nil, err
+	}
+
+	// Setup a default output-driver if one was not configured.
+	oDriver, err := consoleout.New(DefaultOutputDriver)
+	if err != nil {
+		return nil, err
+	}
+
 	// Create the emulator object
 	tmp := &CPM{
 		BDOSSyscalls: bdos,
@@ -627,8 +628,8 @@ func New(options ...Option) (*CPM, error) {
 		dma:          DefaultDMAAddress,
 		drives:       make(map[string]string),
 		files:        make(map[string]FileCache),
-		input:        iDriver, // default
-		output:       oDriver, // default
+		input:        iDriver,
+		output:       oDriver,
 		log:          slog.Default(),
 		prnPath:      DefaultPrinterPath,
 		start:        0x0100,
@@ -1052,6 +1053,12 @@ func (cpm *CPM) RunAutoExec(extra string) {
 	if len(text) > 0 {
 		cpm.input.StuffInput(text)
 	}
+}
+
+// SetOutputWriter changes the output writer to the given value.
+func (cpm *CPM) SetOutputWriter(w io.Writer) {
+	cpm.outputWriter = w
+	cpm.output.SetWriter(w)
 }
 
 // SetStaticFilesystem allows adding a reference to an embedded filesystem.
