@@ -197,6 +197,11 @@ func BiosSysCallReserved1(cpm *CPM) error {
 	disableStaticFS := func() {
 		for _, d := range []string{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"} {
 
+			// No VFS?  No problem
+			if cpm.vfs == nil {
+				continue
+			}
+
 			// Get the mounted thing at this drive
 			tmp, _ := cpm.vfs.Drive(byte(d[0]))
 
