@@ -9,13 +9,11 @@ package cpm
 
 import (
 	"context"
-	"embed"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -26,6 +24,7 @@ import (
 	"github.com/skx/cpmulator/consoleout"
 	"github.com/skx/cpmulator/fcb"
 	"github.com/skx/cpmulator/memory"
+	"github.com/skx/cpmulator/vfs"
 )
 
 var (
@@ -110,7 +109,7 @@ type FileCache struct {
 	name string
 
 	// handle has the file handle of the opened file.
-	handle *os.File
+	handle vfs.File
 }
 
 // CPM is the object that holds our emulator state.
@@ -130,16 +129,15 @@ type CPM struct {
 	// ccp contains the name of the CCP we should load
 	ccp string
 
+	// vfs contains our virtual filesystem(s)
+	vfs *vfs.VFS
+
 	// files is the cache we use for File handles - to avoid having to open
 	// close files on the host-side during every operation.
 	//
 	// The key is the name of the CP/M file, inside the guest.  (i.e. "FOO.BAR"
 	// rather than A/FOO.BAR which might be the ultimate path on the host.)
 	files map[string]FileCache
-
-	// virtual contains a reference to a static filesystem which
-	// is embedded within our binary, if any.
-	static embed.FS
 
 	// input contains the handle to the dynamically loaded driver which may
 	// be used for reading from the console.
@@ -192,9 +190,6 @@ type CPM struct {
 	// code.  The CP/M we're implementing is Z80-based, so we need to
 	// be able to emulate that.
 	CPU z80.CPU
-
-	// Drives specifies the local paths for each directory.
-	drives map[string]string
 
 	// currentDrive contains the currently selected drive.
 	// Valid values are 0-15, where they work in the obvious way:
@@ -286,6 +281,15 @@ func WithInputDriver(name string) Option {
 func WithHostExec(prefix string) Option {
 	return func(c *CPM) error {
 		c.input.SetSystemCommandPrefix(prefix)
+		return nil
+	}
+}
+
+// WithVFS allows specify the virtual filesystem which will be used for all our
+// file I/O operations.
+func WithVFS(v *vfs.VFS) Option {
+	return func(c *CPM) error {
+		c.vfs = v
 		return nil
 	}
 }
@@ -626,7 +630,6 @@ func New(options ...Option) (*CPM, error) {
 		context:      context.Background(),
 		ccp:          DefaultCCP,
 		dma:          DefaultDMAAddress,
-		drives:       make(map[string]string),
 		files:        make(map[string]FileCache),
 		input:        iDriver,
 		output:       oDriver,
@@ -1016,38 +1019,36 @@ func (cpm *CPM) Execute(args []string) error {
 // add the extra-string
 func (cpm *CPM) RunAutoExec(extra string) {
 
-	// These files must be present
-	files := []string{"SUBMIT.COM", "AUTOEXEC.SUB"}
-
-	// How many of the expected files did we find?
-	found := 0
-
-	// If one of the files is missing we return
-	// without doing anything.
-	for _, name := range files {
-
-		// Get the local prefix.
-		prefix := cpm.drives[string(cpm.currentDrive+'A')]
-
-		// Add the name
-		dst := filepath.Join(prefix, name)
-
-		// Open it to see if it exists.
-		handle, err := os.OpenFile(dst, os.O_RDONLY, 0644)
-		if err == nil {
-			found++
-		}
-		handle.Close()
-	}
-
+	// By default we add nothing.
 	text := ""
 
-	// If we got all the expected files then we can add the automation.
-	if found == len(files) {
-		text += "SUBMIT AUTOEXEC\n"
+	// How many of the files did we find?
+	found := 0
+
+	// Get the filesystem for drive A.
+	filesystem, err := cpm.vfs.Drive('A')
+	if err == nil {
+		files, err := filesystem.ReadDir(".")
+		if err == nil {
+			for _, entry := range files {
+
+				// Look for the two files
+				if entry.Name() == "AUTOEXEC.SUB" {
+					found++
+				}
+				if entry.Name() == "SUBMIT.COM" {
+					found++
+				}
+			}
+		}
 	}
 
-	// Anything extra for the caller
+	// Found them both, so add the automation.
+	if found == 2 {
+		text = "SUBMIT AUTOEXEC\n"
+	}
+
+	// Anything extra from the caller should be preserved too, of course.
 	text += extra
 
 	if len(text) > 0 {
@@ -1059,32 +1060,6 @@ func (cpm *CPM) RunAutoExec(extra string) {
 func (cpm *CPM) SetOutputWriter(w io.Writer) {
 	cpm.outputWriter = w
 	cpm.output.SetWriter(w)
-}
-
-// SetStaticFilesystem allows adding a reference to an embedded filesystem.
-func (cpm *CPM) SetStaticFilesystem(fs embed.FS) {
-	cpm.static = fs
-}
-
-// SetDrives enables/disables the use of subdirectories upon the host system
-// to represent CP/M drives.
-//
-// We use a map to handle the drive->path mappings, and if directories are
-// not used we just store "." in the appropriate entry.
-func (cpm *CPM) SetDrives(enabled bool) {
-
-	for _, c := range []string{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"} {
-		if enabled {
-			cpm.drives[c] = c
-		} else {
-			cpm.drives[c] = "."
-		}
-	}
-}
-
-// SetDrivePath allows a caller to setup a custom path for a given drive.
-func (cpm *CPM) SetDrivePath(drive string, path string) {
-	cpm.drives[drive] = path
 }
 
 // In is called to handle the I/O reading of a Z80 port.
