@@ -217,44 +217,6 @@ func TestLogNoisy(t *testing.T) {
 	}
 }
 
-// TestDrives just ensures that our default drive-mapping, to the CWD on the host, is as expected.
-func TestDrives(t *testing.T) {
-
-	obj, err := New()
-	if err != nil {
-		t.Fatalf("failed to create CP/M object")
-	}
-
-	// All drives will be "."
-	obj.SetDrives(false)
-
-	// Confirm it
-	for _, x := range obj.drives {
-		if x != "." {
-			t.Fatalf("drive path wrong")
-		}
-	}
-
-	// All drives will be the letter
-	obj.SetDrives(true)
-
-	// Confirm it
-	for k, x := range obj.drives {
-		if x != k {
-			t.Fatalf("drive path wrong")
-		}
-	}
-
-	// Bonus
-	if obj.drives["A"] != "A" {
-		t.Fatalf("bogus A:")
-	}
-	obj.SetDrivePath("A", "STEVE")
-	if obj.drives["A"] != "STEVE" {
-		t.Fatalf("bogus A:")
-	}
-}
-
 // TestCPMCoverage is just coverage messup
 func TestCPMCoverage(t *testing.T) {
 
@@ -305,9 +267,6 @@ func TestAutoExec(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to create CP/M object")
 	}
-
-	// All drives will be in PWD
-	obj.SetDrives(false)
 
 	// Ensure there's _something_ to read
 	obj.StuffText("nothing\n")

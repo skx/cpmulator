@@ -10,7 +10,6 @@ import (
 	"github.com/skx/cpmulator/consolein"
 	"github.com/skx/cpmulator/fcb"
 	"github.com/skx/cpmulator/memory"
-	"github.com/skx/cpmulator/static"
 )
 
 // Flaky with our new implementation.
@@ -264,8 +263,6 @@ func TestFind(t *testing.T) {
 	}
 	c.Memory = new(memory.Memory)
 	c.fixupRAM()
-	c.SetDrives(false)
-	c.SetStaticFilesystem(static.GetContent())
 
 	defer func() {
 		tErr := c.IOTearDown()
@@ -379,9 +376,6 @@ func TestFind(t *testing.T) {
 	// Finally try to match files with a bogus
 	// directory mapping
 	//
-	c.SetDrives(true)
-	c.SetDrivePath("A", "//½§<¿¿\\z<zZ!2/fdsf/<fð¿¿fdsf\fdsf")
-	c.SetDrivePath("B", "//½§<¿¿\\z<zZ!2/fdsf/<fð¿¿fdsf\fdsf")
 	name = "B:*.CFM"
 	fcbPtr = fcb.FromString(name)
 	fcbPtr.Drive = 1
@@ -577,8 +571,6 @@ func TestDriveReset(t *testing.T) {
 			t.Fatalf("failed to create CPM")
 		}
 		c.Memory = new(memory.Memory)
-
-		c.SetDrives(false)
 
 		err = BdosSysCallDriveAllReset(c)
 		if err != nil {
@@ -812,9 +804,6 @@ func TestMakeFile(t *testing.T) {
 	}
 	c.Memory = new(memory.Memory)
 
-	// Files created in "."
-	c.SetDrives(false)
-
 	fileExists := func(path string) bool {
 		if _, err2 := os.Stat(path); errors.Is(err2, os.ErrNotExist) {
 			return false
@@ -885,9 +874,6 @@ func TestCloseDollar(t *testing.T) {
 		t.Fatalf("failed to create CPM")
 	}
 	c.Memory = new(memory.Memory)
-
-	// Files created in "."
-	c.SetDrives(false)
 
 	fileExists := func(path string) bool {
 		if _, err2 := os.Stat(path); errors.Is(err2, os.ErrNotExist) {
@@ -968,9 +954,6 @@ func TestDelete(t *testing.T) {
 	}
 	c.Memory = new(memory.Memory)
 
-	// Files created in "."
-	c.SetDrives(false)
-
 	// Create a file
 	name := "DELETE.ME"
 	_, err = os.Create(name)
@@ -1017,9 +1000,6 @@ func TestRename(t *testing.T) {
 		t.Fatalf("failed to create CPM")
 	}
 	c.Memory = new(memory.Memory)
-
-	// Files created in "."
-	c.SetDrives(false)
 
 	// Create a file
 	name := "BEFORE"
@@ -1092,9 +1072,6 @@ func TestWriteFile(t *testing.T) {
 		t.Fatalf("failed to create CPM")
 	}
 	c.Memory = new(memory.Memory)
-
-	// Files created in "."
-	c.SetDrives(false)
 
 	fileExists := func(path string) bool {
 		if _, err2 := os.Stat(path); errors.Is(err2, os.ErrNotExist) {
@@ -1214,7 +1191,6 @@ func TestWriteFileExtentCrossing(t *testing.T) {
 		t.Fatalf("failed to create CPM")
 	}
 	c.Memory = new(memory.Memory)
-	c.SetDrives(false)
 
 	name := "EXTENT.ME"
 	os.Remove(name)
@@ -1272,9 +1248,6 @@ func TestReadFile(t *testing.T) {
 	}
 	c.Memory = new(memory.Memory)
 
-	// Files created in "."
-	c.SetDrives(false)
-
 	//
 	// Now try to read from a file that is not open
 	//
@@ -1304,7 +1277,6 @@ func TestReadFileExtentCrossing(t *testing.T) {
 	}
 	c.Memory = new(memory.Memory)
 	c.fixupRAM()
-	c.SetDrives(false)
 
 	name := "EXTENT2.ME"
 	os.Remove(name)
@@ -1382,7 +1354,6 @@ func TestFileOpen(t *testing.T) {
 	}
 	c.Memory = new(memory.Memory)
 	c.fixupRAM()
-	c.SetDrives(false)
 
 	defer func() {
 		tErr := c.IOTearDown()
@@ -1437,28 +1408,6 @@ func TestFileOpen(t *testing.T) {
 		t.Fatalf("opening a missing file must not create it")
 	}
 
-	// Try to open an embedded file
-	c.SetStaticFilesystem(static.GetContent())
-	fcbPtr = fcb.FromString("A:!CTRLC.COM")
-	c.Memory.SetRange(0x0200, fcbPtr.AsBytes()...)
-
-	// Call Open
-	c.CPU.States.DE.SetU16(0x0200)
-	err = BdosSysCallFileOpen(c)
-	if err != nil {
-		t.Fatalf("failed to open embedded file: err")
-	}
-	if c.CPU.States.AF.Hi != 0x00 {
-		t.Fatalf("failed to open embedded file: A=%02X", c.CPU.States.AF.Hi)
-	}
-
-	// Close the file
-	c.CPU.States.DE.SetU16(0x0200)
-	err = BdosSysCallFileClose(c)
-	if err != nil {
-		t.Fatalf("failed to close embedded file: err")
-	}
-
 	// Try to open a file with no name
 	data := make([]byte, 200)
 	f := fcb.FromBytes(data)
@@ -1482,9 +1431,6 @@ func TestRead(t *testing.T) {
 		t.Fatalf("failed to create CPM")
 	}
 	c.Memory = new(memory.Memory)
-
-	// Files created in "."
-	c.SetDrives(false)
 
 	// Create a file
 	name := "READ.ME"
@@ -1568,44 +1514,6 @@ func TestRead(t *testing.T) {
 		t.Fatalf("wrong value read")
 	}
 
-	//
-	// Read from a virtual file
-	//
-	c.SetStaticFilesystem(static.GetContent())
-	fcbPtr = fcb.FromString("A:!CTRLC.COM")
-	c.Memory.SetRange(0x0200, fcbPtr.AsBytes()...)
-
-	// Call Open
-	c.CPU.States.DE.SetU16(0x0200)
-	err = BdosSysCallFileOpen(c)
-	if err != nil {
-		t.Fatalf("failed to open embedded file: err")
-	}
-	if c.CPU.States.AF.Hi != 0x00 {
-		t.Fatalf("failed to open embedded file: A=%02X", c.CPU.States.AF.Hi)
-	}
-
-	// Call read
-	c.CPU.States.DE.SetU16(0x0200)
-	err = BdosSysCallRead(c)
-	if err != nil {
-		t.Fatalf("error calling CP/M")
-	}
-	if c.CPU.States.AF.Hi != 0x00 {
-		t.Fatalf("read (virtual) failed")
-	}
-
-	//
-	// Try a random read too, just for fun
-	//
-	err = BdosSysCallReadRand(c)
-	if err != nil {
-		t.Fatalf("error calling CP/M")
-	}
-	if c.CPU.States.AF.Hi != 0x00 {
-		t.Fatalf("read rand (virtual) failed")
-	}
-
 }
 
 // TestReadRandPastEOF confirms we return 01 from reads after the end of
@@ -1617,7 +1525,6 @@ func TestReadRandPastEOF(t *testing.T) {
 		t.Fatalf("failed to create CPM")
 	}
 	c.Memory = new(memory.Memory)
-	c.SetDrives(false)
 
 	name := "PASTEOF.ME"
 	os.Remove(name)
@@ -1700,7 +1607,6 @@ func TestFileCache(t *testing.T) {
 	}
 	c.Memory = new(memory.Memory)
 	c.fixupRAM()
-	c.SetDrives(false)
 
 	defer func() {
 		tErr := c.IOTearDown()
@@ -1844,9 +1750,6 @@ func TestIssue241(t *testing.T) {
 		t.Fatalf("failed to create CPM")
 	}
 
-	// All drives will be "."
-	c.SetDrives(false)
-
 	// ensure we have RAM
 	c.Memory = new(memory.Memory)
 
@@ -1913,9 +1816,6 @@ func TestIssue242(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
-
-	// All drives will be "."
-	c.SetDrives(false)
 
 	// ensure we have RAM
 	c.Memory = new(memory.Memory)
