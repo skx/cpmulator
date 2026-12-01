@@ -105,3 +105,9 @@ func (o *OverlayFS) ReadDir(name string) ([]fs.DirEntry, error) {
 
 	return result, nil
 }
+
+// Layers returns both parts of the overlay, the first part will
+// be writeable, the second the read-only version
+func (o *OverlayFS) Layers() (FS, FS) {
+	return o.writable, o.readonly
+}

@@ -17,6 +17,7 @@ import (
 	"github.com/skx/cpmulator/consolein"
 	"github.com/skx/cpmulator/consoleout"
 	"github.com/skx/cpmulator/version"
+	"github.com/skx/cpmulator/vfs"
 )
 
 // BiosSysCallColdBoot handles a cold boot.
@@ -190,6 +191,35 @@ func BiosSysCallReserved1(cpm *CPM) error {
 
 		// Lower-case so our driver name lookup works
 		return strings.ToLower(str)
+	}
+
+	// Disable drives
+	disableStaticFS := func() {
+		for _, d := range []string{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"} {
+
+			// Get the mounted thing at this drive
+			tmp, _ := cpm.vfs.Drive(byte(d[0]))
+
+			// Type-check
+			switch o := tmp.(type) {
+
+			// Is it a union?  The remove the static entry
+			case *vfs.OverlayFS:
+				// get the first part
+				a, _ := o.Layers()
+
+				// and remount-it over what we
+				// started with.
+				cpm.vfs.Mount(byte(d[0]), a)
+
+			case *vfs.EmbeddedFS:
+				cpm.vfs.Mount(byte(d[0]), vfs.NewNullFS())
+
+			default:
+				cpm.output.WriteString(fmt.Sprintf("DEFAULT %v %V\n", o, o))
+			}
+
+		}
 	}
 
 	// Several of our routines are called with DE set to NULL,
@@ -470,7 +500,8 @@ func BiosSysCallReserved1(cpm *CPM) error {
 		switch de {
 
 		case 0x0001:
-			cpm.output.WriteString("TODO: Static filesystem cannot be disabled yet.\r\n")
+			disableStaticFS()
+			cpm.output.WriteString("Static filesystem disabled.\r\n")
 
 		case 0x0002:
 			// Just BIOS
@@ -483,22 +514,22 @@ func BiosSysCallReserved1(cpm *CPM) error {
 
 		case 0x0003:
 			// Both
+			disableStaticFS()
 			cpm.BIOSSyscalls[31] = Handler{
 				Desc:    "RESERVE1_DISABLED",
 				Handler: BiosSysCallReserved1NOP,
 				Fake:    true,
 			}
 			cpm.output.WriteString("The embedded filesystem and our BIOS extensions have been disabled.\r\n")
-			cpm.output.WriteString("TODO: Static filesystem cannot be disabled yet.\r\n")
 
 		case 0x0004:
 			// Both, but quietly.
+			disableStaticFS()
 			cpm.BIOSSyscalls[31] = Handler{
 				Desc:    "RESERVE1_DISABLED",
 				Handler: BiosSysCallReserved1NOP,
 				Fake:    true,
 			}
-			cpm.output.WriteString("TODO: Static filesystem cannot be disabled yet.\r\n")
 		default:
 			cpm.output.WriteString(fmt.Sprintf("Unknown action for the disable BIOS function: %04X\r\n", de))
 		}
