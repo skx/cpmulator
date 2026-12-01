@@ -12,6 +12,7 @@ import (
 	"embed"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -147,6 +148,9 @@ type CPM struct {
 	// output contains the handle to the dynamically loaded driver which may
 	// be used for writing characters to the console.
 	output *consoleout.ConsoleOut
+
+	// outputWriter is what we set our output with.
+	outputWriter io.Writer
 
 	// dma contains the address of the DMA area in RAM.
 	//
@@ -1049,6 +1053,12 @@ func (cpm *CPM) RunAutoExec(extra string) {
 	if len(text) > 0 {
 		cpm.input.StuffInput(text)
 	}
+}
+
+// SetOutputWrite changes the output writer to the given value.
+func (cpm *CPM) SetOutputWriter(w io.Writer) {
+	cpm.outputWriter = w
+	cpm.output.SetWriter(w)
 }
 
 // SetStaticFilesystem allows adding a reference to an embedded filesystem.

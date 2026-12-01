@@ -121,6 +121,10 @@ func (co *ConsoleOut) WriteString(str string) {
 	}
 }
 
+func (co *ConsoleOut) SetWriter(w io.Writer) {
+	co.driver.SetWriter(w)
+}
+
 // ChangeDriver allows changing our driver at runtime.
 func (co *ConsoleOut) ChangeDriver(name string) error {
 
