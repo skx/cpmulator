@@ -8,6 +8,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"os"
 	"slices"
@@ -21,6 +22,7 @@ import (
 	"github.com/skx/cpmulator/cpm"
 	"github.com/skx/cpmulator/static"
 	cpmver "github.com/skx/cpmulator/version"
+	"github.com/skx/cpmulator/vfs"
 )
 
 var (
@@ -62,7 +64,6 @@ func main() {
 	//
 	ccp := flag.String("ccp", "ccpz", "The name of the CCP that we should run (ccp vs. ccpz).")
 	cd := flag.String("cd", "", "Change to this directory before launching")
-	createDirectories := flag.Bool("create", false, "Create subdirectories on the host computer for each CP/M drive.")
 	embedBin := flag.Bool("embed", true, "Should we embed our utility commands into the A: filesystem.")
 	execPrefix := flag.String("exec-prefix", "", "Execute system commands, on the host, prefixed by this string.")
 	input := flag.String("input", cpm.DefaultInputDriver, "The name of the console input driver to use (-list-input-drivers will show valid choices).")
@@ -246,12 +247,87 @@ func main() {
 	// Set the logger now we've updated as appropriate.
 	slog.SetDefault(log)
 
+	// change directory?
+	//
+	// NOTE: We deliberately do this after setting up the logfile.
+	if *cd != "" {
+		err := os.Chdir(*cd)
+		if err != nil {
+			unclean = true
+			fmt.Printf("failed to change to %s:%s\r\n", *cd, err)
+			return
+		}
+	}
+
+	// create a virtual filesystem helper
+	v := vfs.New()
+
+	// Now we'll mount all the drives
+	for _, d := range []string{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"} {
+
+		var tmp vfs.FS
+		var err error
+
+		// Are we using directories?
+		if *useDirectories {
+
+			// Use the named directory:
+			//
+			// A/ is A:
+			// B/ is B:
+			// ...
+			tmp, err = vfs.NewHostFS(d)
+			if err != nil {
+				fmt.Printf("failed to create host filesystem for path %s\n", d)
+				return
+			}
+
+		} else {
+
+			// Otherwise we're using "."
+			tmp, err = vfs.NewHostFS(".")
+
+			if err != nil {
+				fmt.Printf("failed to create host filesystem for path '.'\n")
+				return
+			}
+		}
+
+		// But an explictly configured path overrides both
+		path := drive[d]
+		if *path != "" {
+			tmp, err = vfs.NewHostFS(*path)
+			if err != nil {
+				fmt.Printf("failed to create host filesystem for %s pointing to %s: %s\n", d, *path, err)
+				return
+			}
+		}
+
+		// Merge in the static-directories, if that's not disabled
+		if *embedBin {
+
+			// Strip off the directory prefix
+			tmpStatic, err := fs.Sub(static.GetContent(), d)
+			if err != nil {
+				fmt.Printf("Failed to create static entry for %s", d)
+				return
+			}
+
+			// Mount the embeded parth beneath the directory, as a read-only layer.
+			tmp = vfs.NewOverlayFS(tmp, vfs.NewEmbeddedFS(tmpStatic))
+		}
+
+		// Now mount the file system for the given directory
+		v.Mount(byte(d[0]), tmp)
+	}
+
 	// Create a new emulator.
 	obj, err := cpm.New(cpm.WithPrinterPath(*prnPath),
 		cpm.WithOutputDriver(*output),
 		cpm.WithInputDriver(*input),
 		cpm.WithHostExec(*execPrefix),
 		cpm.WithContext(ctx),
+		cpm.WithVFS(v),
 		cpm.WithCCP(*ccp))
 	if err != nil {
 		unclean = true
@@ -294,78 +370,6 @@ func main() {
 			fmt.Printf("Error cleaning up console input driver %s:%s\r\n", *input, err)
 		}
 	}()
-
-	// change directory?
-	//
-	// NOTE: We deliberately do this after setting up the logfile.
-	if *cd != "" {
-		err := os.Chdir(*cd)
-		if err != nil {
-			unclean = true
-			fmt.Printf("failed to change to %s:%s\r\n", *cd, err)
-			return
-		}
-	}
-
-	// Should we create child-directories?  If so, do so.
-	//
-	// NOTE: This is also done deliberately after the changing
-	// of directory.
-	if *createDirectories {
-		for _, d := range []string{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"} {
-			if _, err := os.Stat(d); os.IsNotExist(err) {
-				_ = os.Mkdir(d, 0755)
-			}
-		}
-	}
-
-	// Load any embedded files within our binary
-	if *embedBin {
-		obj.SetStaticFilesystem(static.GetContent())
-	} else {
-		obj.SetStaticFilesystem(static.GetEmptyContent())
-	}
-
-	// Default to not using subdirectories for drives
-	obj.SetDrives(false)
-
-	// Are we using drives?
-	if *useDirectories {
-
-		// Enable the use of directories.
-		obj.SetDrives(true)
-
-		// Count how many drives exist - if zero show a warning
-		found := 0
-		for _, d := range []string{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"} {
-			if _, err := os.Stat(d); err == nil {
-				found++
-			}
-		}
-		if found == 0 {
-			fmt.Printf("WARNING: You've chosen to use subdirectories as drives.\r\n")
-			fmt.Printf("         i.e. A/ would be used for the contents of A:\r\n")
-			fmt.Printf("         i.e. B/ would be used for the contents of B:\r\n")
-			fmt.Printf("\r\n")
-			fmt.Printf("         However no drive-directories are present!\r\n")
-			fmt.Printf("\r\n")
-			fmt.Printf("You could fix this, like so:\r\n")
-			fmt.Printf("         mkdir A\r\n")
-			fmt.Printf("         mkdir B\r\n")
-			fmt.Printf("         mkdir C\r\n")
-			fmt.Printf("         etc\r\n")
-			fmt.Printf("\r\n")
-			fmt.Printf("Or you could launch this program with the '-create' flag.\r\n")
-			fmt.Printf("That would automatically create directories for drives A-P.\r\n")
-		}
-	}
-
-	// Do we have custom paths?  If so set them.
-	for d, pth := range drive {
-		if pth != nil && *pth != "" {
-			obj.SetDrivePath(d, *pth)
-		}
-	}
 
 	// Load the binary, if we were given one.
 	if program != "" {

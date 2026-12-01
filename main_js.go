@@ -5,12 +5,14 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"syscall/js"
 
 	"github.com/skx/cpmulator/consolein"
 	"github.com/skx/cpmulator/cpm"
 	"github.com/skx/cpmulator/static"
 	cpmver "github.com/skx/cpmulator/version"
+	"github.com/skx/cpmulator/vfs"
 )
 
 // browserWriter is a structure describing an output write.
@@ -33,12 +35,34 @@ func (w browserWriter) Write(p []byte) (int, error) {
 }
 
 func main() {
+
+	// create a holder for our virtual filesystems
+	v := vfs.New()
+
+	// Since we're WASM we have no real access to the host OS.
+	//
+	// We'll just serve the contents of the static/embedded directories.
+	for _, d := range []string{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"} {
+
+		// Create a FS with the prefix removed
+		static, err := fs.Sub(static.GetContent(), d)
+		if err != nil {
+			fmt.Printf("failed to setup static directory %s\n", d)
+		}
+
+		// Now mount it in the appropriate directory.
+		v.Mount(byte(d[0]), vfs.NewEmbeddedFS(static))
+	}
+
+	// create an instance of the output writer which will proxy STDOUT to
+	// the javascript "cpmulatorWrite" method.
 	output := browserWriter{}
 
 	// Create a new emulator object.
 	obj, err := cpm.New(
 		cpm.WithInputDriver("browser"),
 		cpm.WithCCP("ccpz"),
+		cpm.WithVFS(v),
 		cpm.WithOutputDriver("ansi"),
 	)
 	if err != nil {
@@ -83,14 +107,10 @@ func main() {
 	// cleanup on termination
 	defer obj.IOTearDown()
 
-	// Install the embedded filesystem.
-	obj.SetStaticFilesystem(static.GetContent())
-
-	// This is probably pointless..
-	obj.SetDrives(true)
-
 	// Show the startup banner.
 	fmt.Fprintf(output, "\ncpmulator %s\r\nConsole input:%s Console output:%s BIOS:0x%04X BDOS:0x%04X CCP:%s\r\n", cpmver.GetVersionString(), obj.GetInputDriver().GetName(), obj.GetOutputDriver().GetName(), obj.GetBIOSAddress(), obj.GetBDOSAddress(), obj.GetCCPName())
+
+	fmt.Fprintf(output, "\r\nThis interactive console is serving embedded binaries.\r\n\r\nPerhaps you should enter 'G:LIHOUSE'\r\n")
 
 	// Run the CCP repeatedly.
 	for {
