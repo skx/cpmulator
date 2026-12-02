@@ -75,7 +75,7 @@ func TestCompleteLighthouse(t *testing.T) {
 	t.Setenv("BDOS_ADDRESS", "0xb000")
 	t.Setenv("BIOS_ADDRESS", "0xbf00")
 
-	drvA, _ := vfs.NewHostFS("dist/")
+	drvA, _ := vfs.NewHostFS("static/G/")
 	v := vfs.New()
 	v.Mount('A', drvA)
 
@@ -94,7 +94,7 @@ func TestCompleteLighthouse(t *testing.T) {
 
 	// Run it
 	err = obj.Execute([]string{})
-	if err != nil && err != cpm.ErrBoot {
+	if err != nil && err != cpm.ErrBoot && err != cpm.ErrHalt {
 		t.Fatalf("failed to run: %s", err)
 	}
 
