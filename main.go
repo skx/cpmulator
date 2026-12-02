@@ -293,7 +293,7 @@ func main() {
 			}
 		}
 
-		// But an explictly configured path overrides both
+		// But an explicitly configured path overrides both
 		path := drive[d]
 		if *path != "" {
 			tmp, err = vfs.NewHostFS(*path)
@@ -313,7 +313,7 @@ func main() {
 				return
 			}
 
-			// Mount the embeded parth beneath the directory, as a read-only layer.
+			// Mount the embedded parth beneath the directory, as a read-only layer.
 			tmp = vfs.NewOverlayFS(tmp, vfs.NewEmbeddedFS(tmpStatic))
 		}
 
