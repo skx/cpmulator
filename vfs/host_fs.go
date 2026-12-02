@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // HostFS implements the FS interface which delegates operations
@@ -46,8 +47,31 @@ func (h *HostFS) resolve(name string) (string, error) {
 	return filepath.Join(h.root, clean), nil
 }
 
+// matchCase tries to match the case of a given file
+// with any file on the host.
+func (h *HostFS) matchCase(name string) string {
+
+	// Get entries
+	entries, err := h.ReadDir(".")
+	if err != nil {
+		return name
+	}
+
+	// upper-case once to save time
+	uName := strings.ToUpper(name)
+
+	for _, ent := range entries {
+		if strings.ToUpper(ent.Name()) == uName {
+			return ent.Name()
+		}
+	}
+	return name
+}
+
 // Open opens a file from within the filesystem.
 func (h *HostFS) Open(name string) (File, error) {
+
+	name = h.matchCase(name)
 
 	path, err := h.resolve(name)
 	if err != nil {
@@ -64,6 +88,8 @@ func (h *HostFS) Open(name string) (File, error) {
 
 // Create should create a file.
 func (h *HostFS) Create(name string) (File, error) {
+
+	name = h.matchCase(name)
 
 	path, err := h.resolve(name)
 	if err != nil {
@@ -100,6 +126,8 @@ func (h *HostFS) ReadDir(name string) ([]fs.DirEntry, error) {
 // Rename renames a file.
 func (h *HostFS) Rename(oldName, newName string) error {
 
+	oldName = h.matchCase(oldName)
+
 	oldPath, err := h.resolve(oldName)
 	if err != nil {
 		return err
@@ -116,6 +144,8 @@ func (h *HostFS) Rename(oldName, newName string) error {
 // Stat returns details
 func (h *HostFS) Stat(name string) (fs.FileInfo, error) {
 
+	name = h.matchCase(name)
+
 	path, err := h.resolve(name)
 	if err != nil {
 		return nil, err
@@ -126,6 +156,8 @@ func (h *HostFS) Stat(name string) (fs.FileInfo, error) {
 
 // Remove deletes a file
 func (h *HostFS) Remove(name string) error {
+
+	name = h.matchCase(name)
 
 	path, err := h.resolve(name)
 	if err != nil {
