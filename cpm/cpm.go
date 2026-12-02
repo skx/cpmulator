@@ -972,7 +972,9 @@ func (cpm *CPM) Execute(args []string) error {
 			case <-interruptCtx.Done():
 				return
 			case <-ticker.C:
-				cpm.CPU.Interrupt = z80.IM2Interrupt(0)
+				if cpm.CPU.IM == 2 {
+					cpm.CPU.Interrupt = z80.IM2Interrupt(0)
+				}
 			}
 		}
 	}()
