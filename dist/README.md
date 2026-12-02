@@ -1,6 +1,6 @@
-# CP/M Binaries
+# `dist/`
 
-This directory contains a single binary which is used to test the emulator:
+This directory contains a copy of my text-based adventure game, and is included as a simple test of the emulator:
 
 * [The lighthouse of Doom](https://github.com/skx/lighthouse-of-doom/)
 
@@ -17,4 +17,6 @@ There is a curated collection of binaries known to work with cpmulator in our si
 
 * https://github.com/skx/cpm-dist
 
-This collection includes Turbo Pascal, several BASIC interpreters, and various games from InfoCom including Zork 1, 2, and 3.
+Along with some test-code used to compare different CP/M emulators:
+
+* https://github.com/skx/cpm-test

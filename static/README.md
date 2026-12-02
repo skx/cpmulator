@@ -1,7 +1,18 @@
-# Embedded Resources
+# `static/`
 
-This directory contains some binaries which are embedded into the main `cpmulator` binary, the intention is that these binaries will always
-appear present upon the local disc.  These make use of our [custom BIOS functions](../EXTENSIONS.md), making them tied to this emulator and useless without it.
+This directory contains some binaries which are embedded into the main `cpmulator` binary, the intention is that these binaries will thus always appear to be present upon the local disc(s).
+
+There are two tress of binaries:
+
+* [`cli/`](cli/)
+  * Binaries embedded inside the emulator, which allow changing its behaviour at runtime.
+* [`wasm/`](wasm/)
+  * A more comprehensive collection of binaries, which is used in the WASM version of our emulator.
+  * Adding more binaries here makes sense because the browser-based emulator has no access to the local filesystem.
+
+
+
+## Alternatives
 
 Other CP/M code within the repository includes:
 
@@ -12,22 +23,6 @@ More significant programs are available within the sister-repository:
 
 * https://github.com/skx/cpm-dist
 
+Along with test-programs used to validate CP/M emulators:
 
-
-## Contents
-
-The embedded resources do not have 100% full functionality, you cannot bundle a game such as ZORK, because not all I/O primitives work upon them, but simple binaries to be executed by the CCP work just fine.
-
-
-* [ccp.z80](ccp.z80)
-  * Change the CCP in-use at runtime.
-* [comment.z80](comment.z80)
-  * Source to a program that does nothing, output to "`#.COM`".
-  * This is used to allow "`# FOO`" to act as a comment inside submit-files.
-* [console.z80](console.z80)
-  * Toggle between ADM-3A and ANSI console output.
-* [ctrlc.z80](ctrlc.z80)
-  * By default we reboot the CCP whenever the user presses Ctrl-C twice in a row.
-  * Here you can tweak that behaviour to change the number of consecutive Ctrl-Cs that will reboot.
-    * Require only a single Ctrl-C (`ctrlc 1`)
-    * Disable the Ctrl-C reboot behaviour entirely (`ctrlc 0`)
+* https://github.com/skx/cpm-test
