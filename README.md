@@ -1,53 +1,53 @@
-# cpmulator - A CP/M emulator written in golang
+# cpmulator
 
-This repository contains a CP/M emulator, with integrated CCP ("Console Command Processor", i.e. shell), which is designed to run CP/M binaries.  The project can be used to run many of the well-known CP/M programs:
+cpmulator is a modern and user-friendly emulator for running CP/M binaries, it comes complete with an integrated CCP ("Console Command Processor", i.e. shell) and can be distributed as a single binary.
 
-* The Aztec C-Compiler.
-* BASIC, both the BBC and Microsoft flavours.
-* Borland's Turbo Pascal.
-* Many early Infocom games:
+If you compile from source you can also easily include an arbitrary number of CP/M binaries within the program, allowing you to ship a portable environment of related binaries.
+
+**This project is largely complete** as we've reached a point where all the binaries I expect to execute work as expected.  If you find a program that _doesn't_ work please [open an issue](https://github.com/skx/cpmulator/issues).
+
+
+
+## Purpose
+
+The emulator was designed to run z80 CP/M binaries without a lot of fuss, for example software such as:
+
+* BASIC
+  * BBC BASIC
+  * Microsoft BASIC
+* Borland Turbo Pascal.
+* Many Infocom games:
   * Zork 1, 2, & 3.
   * Planetfall.
   * etc.
-* My own [lighthouse of doom](https://github.com/skx/lighthouse-of-doom/) text-based adventure game.
+* Various C-compilers such as the Aztec C-Compiler and HiSoft C
 * Wordstar.
 
-**This project is largely complete now**, as we've reached a point where all the binaries I expect to execute work as expected.  If you find a program that _doesn't_ work please [open an issue](https://github.com/skx/cpmulator/issues).
 
-> **NOTE** I've not implemented any notion of disk-support.  This means that opening, reading/writing, and closing files is absolutely fine, but any API call that refers to tracks, sectors, or disks will fail (with an "unimplemented syscall" error).
+
+## Modern?
+
+One of the reasons this is a _modern_ emulator is that it eschews the use of disks, instead normal files and directory are used by the emulator.
+
+Early CP/M versions don't have a notion of directories, instead they use "drives" as a means of storing/grouping/filing things.  Traditionally all systems had an A: drive, but there might be as many as 16.
+
+
+
+## Software?
 
 A companion repository contains a collection of vintage CP/M software you can use with this, or any other, CP/M emulator:
 
-* [https://github.com/skx/cpm-dist](https://github.com/skx/cpm-dist)
+* https://github.com/skx/cpm-dist
 
 [David Lee](https://github.com/davidly) has also put together a great repository containing various vintage CP/M compilers:
 
-* [https://github.com/davidly/cpm_compilers](https://github.com/davidly/cpm_compilers)
-
-
-As an experimental feature it is now possible to compile the emulator to WASM, which lets you run CP/M binaries inside your browser see [#WASM](the later WASM section) for details.
+* https://github.com/davidly/cpm_compilers
 
 
 
+## WASM
 
-# Installation & Versioning
-
-This emulator is written using golang, so if you have a working golang toolchain you can install in the standard way:
-
-```
-go install github.com/skx/cpmulator@latest
-```
-
-If you were to clone this repository to your local system you could build, and install it, by running:
-
-```
-go build .
-go install .
-```
-
-If neither of these options are suitable you may download a binary from [our release page](https://github.com/skx/cpmulator/releases).
-
-Releases will be made as/when features seem to justify it, but it should be noted that I consider the CLI tool, and the emulator itself, the "product".  That means that the internal APIs can and will change around as necessary.
+As of the most recent release it is also possible to compile the emulator to WASM, which allows you to bundle the emulator, and a set of embedded binaries, and serve them over the internet.  Open the result in your browser and you have a real working system!
 
 
 
@@ -56,9 +56,21 @@ Releases will be made as/when features seem to justify it, but it should be note
 
 
 
+## Installation
+
+This emulator is written using golang, so if you have a working golang toolchain you can install in the standard way:
+
+```
+go install github.com/skx/cpmulator@latest
+```
+
+If you prefer you can clone the repository and build the CLI as well as the WASM version by running `make`.
+
+
+
 ## Docker-based Quick Start
 
-If you've got docker installed you can launch things by running:
+If you've got docker installed you can run the emulator by executing the following command:
 
 ```sh
 docker run --pull=always -t -i ghcr.io/skx/cpmulator:master
