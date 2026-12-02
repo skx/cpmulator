@@ -95,6 +95,7 @@ func (v *VFS) Drive(drive byte) (FS, error) {
 // Ensure our concrete implementations match our interfaces.
 var (
 	_ FS   = (*HostFS)(nil)
+	_ FS   = (*NullFS)(nil)
 	_ FS   = (*EmbeddedFS)(nil)
 	_ FS   = (*OverlayFS)(nil)
 	_ File = (*embeddedFile)(nil)
