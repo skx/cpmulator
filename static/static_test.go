@@ -9,7 +9,7 @@ import (
 func TestStatic(t *testing.T) {
 
 	// Read the subdirectory
-	files, err := GetContent().ReadDir("A")
+	files, err := GetContent().ReadDir("cli/A")
 	if err != nil {
 		t.Fatalf("error reading contents")
 	}

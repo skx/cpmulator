@@ -25,7 +25,7 @@ func newTestCPM(t *testing.T, options ...Option) (*CPM, error) {
 			t.Fatalf("failed to create host filesystem for drive %c: %s", drive, err)
 		}
 
-		embeddedFS, err := fs.Sub(static.GetContent(), string(drive))
+		embeddedFS, err := fs.Sub(static.GetContent(), "cli/"+string(drive))
 		if err != nil {
 			t.Fatalf("failed to create embedded filesystem for drive %c: %s", drive, err)
 		}
