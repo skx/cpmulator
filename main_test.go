@@ -75,7 +75,7 @@ func TestCompleteLighthouse(t *testing.T) {
 	t.Setenv("BDOS_ADDRESS", "0xb000")
 	t.Setenv("BIOS_ADDRESS", "0xbf00")
 
-	drvA, _ := vfs.NewHostFS("static/G/")
+	drvA, _ := vfs.NewHostFS("dist/")
 	v := vfs.New()
 	v.Mount('A', drvA)
 
