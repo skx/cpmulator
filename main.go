@@ -307,7 +307,7 @@ func main() {
 		if *embedBin {
 
 			// Strip off the directory prefix
-			tmpStatic, err := fs.Sub(static.GetContent(), d)
+			tmpStatic, err := fs.Sub(static.GetContent(), "cli/"+d)
 			if err != nil {
 				fmt.Printf("Failed to create static entry for %s", d)
 				return

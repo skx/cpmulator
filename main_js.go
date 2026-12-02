@@ -45,7 +45,7 @@ func main() {
 	for _, d := range []string{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"} {
 
 		// Create a FS with the prefix removed
-		static, err := fs.Sub(static.GetContent(), d)
+		static, err := fs.Sub(static.GetContent(), "wasm/"+d)
 		if err != nil {
 			fmt.Printf("failed to setup static directory %s\n", d)
 		}
