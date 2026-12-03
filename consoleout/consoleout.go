@@ -247,3 +247,11 @@ func (co *ConsoleOut) PutCharacter(c byte) {
 	//
 	co.driver.PutCharacter(c)
 }
+
+// Ensure our concrete implementations match our interfaces.
+var (
+	_ ConsoleOutput = (*Adm3AOutputDriver)(nil)
+	_ ConsoleOutput = (*AnsiOutputDriver)(nil)
+	_ ConsoleOutput = (*OutputLoggingDriver)(nil)
+	_ ConsoleOutput = (*NullOutputDriver)(nil)
+)
