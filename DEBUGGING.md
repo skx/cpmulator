@@ -1,8 +1,20 @@
 # Brief notes on Debugging
 
+When an unimplemented BIOS call is attempted the program it will abort with a fatal error, for example:
+
+```
+$ ./cpmulator FOO.COM
+{"time":"2024-04-14T15:39:34.560609302+03:00",
+  "level":"ERROR",
+  "msg":"Unimplemented syscall",
+  "syscall":255,
+  "syscallHex":"0xFF"}
+Error running FOO.COM: UNIMPLEMENTED
+```
 
 
-## Enabling Logging
+
+## Logging
 
 The emulator can be configured to log all the syscalls, or bios requests, that it was asked to carry out.
 
@@ -53,13 +65,20 @@ This will give output like this:
 
 There will be two kinds of syscalls BIOS calls and BDOS calls.
 
-We deploy a fake BIOS jump-table and a fake BDOS when the emulator launches.  By default the BIOS jump-table is located at 0xFE00 and the BDOS is located at 0xF000.
+We deploy a fake BIOS jump-table and a fake BDOS when the emulator launches.  By default the BIOS jump-table is located at 0xFE00 and the BDOS is located at 0xF000
 
 * The BIOS syscalls jump to some code that stores the syscall number in the A-register
   * Then OUT 0xFF, A is executed.
   * This sends configures the emulator to carry out the appropriate action.
 * The BDOS entrypoint has a tiny piece of code that just runs "OUT (C),C"
   * This out instruction is trapped by the emulator and the syscall number can be taken from the C-register.
+
+This is what the memory-map looks like for the machine:
+
+* 0x0000 - Start of RAM
+* 0xDE00 - The CCP
+* 0xF000 - The BDOS (fake)
+* 0xFE00 - The BIOS (fake)
 
 
 

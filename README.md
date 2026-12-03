@@ -23,18 +23,6 @@ The emulator was designed to run z80 CP/M binaries without a lot of fuss, for ex
 * Various C-compilers such as the Aztec C-Compiler and HiSoft C
 * Wordstar.
 
-
-
-## Modern?
-
-One of the reasons this is a _modern_ emulator is that it eschews the use of disks, instead normal files and directory are used by the emulator.
-
-Early CP/M versions don't have a notion of directories, instead they use "drives" as a means of storing/grouping/filing things.  Traditionally all systems had an A: drive, but there might be as many as 16.
-
-
-
-## Software?
-
 A companion repository contains a collection of vintage CP/M software you can use with this, or any other, CP/M emulator:
 
 * https://github.com/skx/cpm-dist
@@ -42,12 +30,6 @@ A companion repository contains a collection of vintage CP/M software you can us
 [David Lee](https://github.com/davidly) has also put together a great repository containing various vintage CP/M compilers:
 
 * https://github.com/davidly/cpm_compilers
-
-
-
-## WASM
-
-As of the most recent release it is also possible to compile the emulator to WASM, which allows you to bundle the emulator, and a set of embedded binaries, and serve them over the internet.  Open the result in your browser and you have a real working system!
 
 
 
@@ -150,7 +132,7 @@ There are a pair of CCP implementations included within the emulator, and they c
   * "`GET 0100 FOO.COM`" will load a binary into RAM, at address 0x100.  Then "`JUMP 0100`" will launch it.
   * There are also built-in `PEEK` and `POKE` commands which can show/set memory contents.
   * `LIST file.ext` will "print" the contents of `file.ext`, but see the note later about printer-output (TLDR; We write it to `print.log`.)
-  * The prompt will show the currently-selected user-number, for example if you run "USER 3".
+  * The prompt will show the currently-selected user-number, for example if you run "`USER 3`".
   * If a command isn't found in the current drive A: will be searched instead, which is handy.
   * Finally any line beginning with the comment-character (`#`) will be ignored, which is useful for commenting purposes inside SUBMIT files.
 
@@ -162,7 +144,7 @@ $ cpmulator /path/to/binary [optional-args]
 
 
 
-## Command Line Flags
+## Configuration
 
 There are many available command-line options, which are shown in the output of `cpmulator -help`, but the following summary shows the most important/useful options:
 
@@ -174,11 +156,6 @@ There are many available command-line options, which are shown in the output of 
   * Enable/Disable the embedded binaries we unconditionally add to the A:-drive.  (The utilities to change the output driver, toggle debugging, etc.)
 * `-log-path /path/to/file`
   * Output debug-logs to the given file, creating it if necessary.
-* `-prn-path /path/to/file`
-  * All output which CP/M sends to the "printer" will be written to the given file.
-* `-list-syscalls`
-  * Dump the list of implemented BDOS and BIOS syscalls.
-* `-list-input-drivers` and `-list-output-drivers` to see the available I/O driver-names, which may then be selected via the `-input` and `-output` flags.
 * `-version`
   * Show the version number of the emulator, and exit.
 
@@ -244,36 +221,20 @@ There are some options which can change/improve newline handling, I prefer to ru
 
 # Drives vs. Directories
 
-By default when you launch `cpmulator` with no arguments you'll be presented with the CCP interface, with A: as the current drive.   In this mode A:, B:, C:, and all other drives, will refer to the current-working directory from which you launched the emulator.  This is perhaps the most practical way to get started, but it means that files are repeated across drives:
+By default when you launch `cpmulator` with no arguments you'll be presented with the CCP interface, with A: as the current drive.   In this mode A:, B:, C:, and all other drives, will refer to the current-working directory.
 
-* i.e. "`A:FOO`" is the same as "`B:FOO`", and if you delete "`C:FOO`" you'll find it has vanished from all drives.
-  * In short "`FOO`" will exist on drives `A:` all the way through to `P:`.
+This means that files are _repeated_ across directories, for example "`A:FOO`" is the same as "`B:FOO`", "`C:FOO`"  .. "`P:FOO`".
 
-If you prefer you may configure drives to be distinct, each drive referring to a distinct sub-directory upon the host system (i.e. the machine you're running on):
+If you prefer you may configure drives to be distinct, sourced from a specific sub-directory upon the host system (i.e. the machine you're running on).  You can explicitly configure paths like so:
 
-```sh
-$ mkdir A/  ; touch A/LS.COM ; touch A/FOO.COM
-$ mkdir B/  ; touch B/DU.COM ; touch B/BAR.COM
-$ mkdir G/  ; touch G/ME.COM ; touch G/BAZ.COM
+```
+cpmulator -drive-a /tmp/a-drive \
+          -drive-b $HOME/B-drive \
+          -drive-c $HOME/cpm/common \
+          ..
 ```
 
-Now if you launch the emulator you'll see only the files which _should_ be visible on the appropriate drive:
-
-
-```sh
-$ cpmulator -directories
-A>DIR A:
-A: FOO     .COM | LS      .COM
-
-A>DIR B:
-B: BAR     .COM | DU      .COM
-
-A>DIR G:
-G: BAZ     .COM | ME      .COM
-
-A>DIR E:
-No file
-```
+Or instead just add `-directories` flag which will look for directories named `A/`, `B/`, ... `O/`, and `P/`.
 
 A companion repository contains a larger collection of vintage CP/M software you can use with this emulator:
 
@@ -291,91 +252,6 @@ G: ZORK1   .COM | ZORK2   .COM | ZORK3   .COM
 G>dir b:*.com
 B: MBASIC  .COM | OBASIC  .COM | TBASIC  .COM
 ```
-
-You can also point specific drives to particular paths via the `-drive-X` command-line arguments.  For example the following would have A: and B: pointed to custom paths, and C:-P: using the current working directory:
-
-```
-$ cpmulator -drive-a /tmp -drive-b ~/Repos/github.com/skx/cpm-dist/G/
-```
-
-
-
-
-# Implemented Syscalls
-
-
-You can see the list of implemented syscalls, along with a mention of how complete their implementation is, by running:
-
-```
-$ cpmulator -list-syscalls
-BDOS
-    00 P_TERMCPM
-    01 C_READ
-    02 C_WRITE
-    03 A_READ
-..snip..
-BIOS
-    00  BOOT
-    01  WBOOT
-..snip..
-```
-
-Items marked "FAKE" return "appropriate" values, rather than real values.  Or are otherwise incomplete.
-
-> The only functions with significantly different behaviour are those which should send a single character to the printer (BDOS "L_WRITE" / BIOS "LIST"), they actually send their output to the file `print.log` in the current-directory, creating it if necessary.  (The path may be altered via the `-prn-path` command-line argument.)
-
-The implementation of the syscalls is the core of our emulator, and they can be found here:
-
-* [cpm/cpm_bdos.go](cpm/cpm_bdos.go) - BDOS functions.
-  * https://www.seasip.info/Cpm/bdos.html
-* [cpm/cpm_bios.go](cpm/cpm_bios.go) - BIOS functions.
-  * https://www.seasip.info/Cpm/bios.html
-
-
-
-
-# Portability
-
-The CP/M input handlers need to disable echoing when reading (single) characters from STDIN.  There isn't a simple and portable solution for this in golang, although the appropriate primitives exist so building such support isn't impossible, it just relies upon writing per-environment support, using something like the [ReadPassword](https://pkg.go.dev/golang.org/x/term#ReadPassword) function from the standard-library.
-
-I sidestepped this whole problem initially, just invoking the `stty` binary to enable/disable the echoing of characters on-demand, but that only works on Linux, BSD, and Mac hosts.  To be properly portable I had to use the [termbox](https://github.com/nsf/termbox-go) library for all input, but that means we get no scrollback/history so there's a tradeoff to be made.
-
-By default input will be read via `termbox` but you may you specify a different driver via the CLI arguments:
-
-* `cpmulator -input xxx`
-  * Use the input-driver named `xxx`.
-* `cpmulator -list-input-drivers`
-  * List all available input-drivers.
-
-(Remember you can change this at run-time too, by running "`A:!INPUT stty`", for example.)
-
-
-
-
-# Debugging Failures & Tweaking Behaviour
-
-When an unimplemented BIOS call is attempted the program it will abort with a fatal error, for example:
-
-```
-$ ./cpmulator FOO.COM
-{"time":"2024-04-14T15:39:34.560609302+03:00",
-  "level":"ERROR",
-  "msg":"Unimplemented syscall",
-  "syscall":255,
-  "syscallHex":"0xFF"}
-Error running FOO.COM: UNIMPLEMENTED
-```
-
-If things are _mostly_ working, but something is not quite producing the correct result then we have some notes on debugging:
-
-* [DEBUGGING.md](DEBUGGING.md)
-
-For reference the memory map of our CP/M looks like this:
-
-* 0x0000 - Start of RAM
-* 0xDE00 - The CCP
-* 0xF000 - The BDOS (fake)
-* 0xFE00 - The BIOS (fake)
 
 
 
