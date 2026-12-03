@@ -29,6 +29,8 @@ func (no *NullOutputDriver) PutCharacter(c uint8) {
 }
 
 // SetWriter will update the writer.
+//
+// This is used for testing.
 func (no *NullOutputDriver) SetWriter(w io.Writer) {
 	no.writer = w
 }
