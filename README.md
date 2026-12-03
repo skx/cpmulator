@@ -195,7 +195,7 @@ Internally the emulator consists of several "plugin-based" packages.  Although t
 * We have a notion of filesystem plugins.
   * [`vfs/`](vfs/)
   * These allow all I/O operations to be routed to different handlers.
-  * For example a filesystem driver that works on our embedded binaries, another that works on the host filesystem, and a final one that stores all changes in RAM for WASM usage.
+  * For example we have a filesystem driver that works on our embedded binaries, and another that works on the host filesystem.
 
 The core of our application is of course the implementation of the BIOS and BDOS syscalls, all of which are implemented as accurately as possible (with the exception of those methods which relate to disk-drives).  You can see a complete list of our implemented syscalls by running `cpmulator -list-syscalls`.
 

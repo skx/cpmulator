@@ -1,9 +1,12 @@
 // Package vfs defines an interface for virtual filesystem usage.
 //
-// Our emulator operates upon two kinds of filesystem, those on "the host",
-// and those which are embedded inside our emulator.  This abstraction layer
-// allows these to be treated as interchangeable things, and will allow more
-// filesystem types to be implemented in the future.
+// Our emulator operates upon a couple of different filesystem types,
+// the most obvious are those on "the host", and those which are embedded
+// inside our emulator.
+//
+// However we also implement a couple more to allow filesystem unions
+// and an in-RAM filesystem which allows us to pretend our WASM based
+// emulator has the ability to modify files.
 package vfs
 
 import (
@@ -41,8 +44,8 @@ type File interface {
 // FS represents a filesystem used by the emulator.
 //
 // The intention is that all CPM BDOS functions will use this interface for making
-// file operations, which will allow pluggable interfaces.  We'll have at least the
-// local (host) filesystem tree, as well as an implementation for embedded resources.
+// file operations, which will allow pluggable interfaces without being coupled to
+// a specific thing.
 type FS interface {
 
 	// Open opens an existing file.

@@ -37,8 +37,11 @@ func main() {
 			fmt.Printf("failed to setup static directory %s\n", d)
 		}
 
+		// Pair that with a modifyable RAM-backed filesystem
+		ram := vfs.NewRAMFS()
+
 		// Now mount it in the appropriate directory.
-		v.Mount(byte(d[0]), vfs.NewEmbeddedFS(static))
+		v.Mount(byte(d[0]), vfs.NewOverlayFS(ram, vfs.NewEmbeddedFS(static)))
 	}
 
 	// Create a new emulator object.
