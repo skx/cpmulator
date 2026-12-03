@@ -11,9 +11,17 @@ import (
 )
 
 var (
-	ErrClosed       = errors.New("file already closed")
+	// ErrClosed denotes a call to Close on a filehandle
+	// which is already closed.
+	ErrClosed = errors.New("file already closed")
+
+	// ErrFileNotExist is used to handle an error when
+	// a filename doesn't exist.
 	ErrFileNotExist = fs.ErrNotExist
-	ErrIsDir        = fs.ErrInvalid
+
+	// ErrIsDir is an error returned if something is a
+	// directory, which is something we don't support.
+	ErrIsDir = fs.ErrInvalid
 )
 
 // RAMFS is a filesystem which stores file contents in RAM.
