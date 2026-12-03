@@ -61,6 +61,13 @@ We deploy a fake BIOS jump-table and a fake BDOS when the emulator launches.  By
 * The BDOS entrypoint has a tiny piece of code that just runs "OUT (C),C"
   * This out instruction is trapped by the emulator and the syscall number can be taken from the C-register.
 
+The memory map looks something like this:
+
+* 0x0000 - Start of RAM
+* 0xDE00 - The CCP
+* 0xF000 - The BDOS (fake)
+* 0xFE00 - The BIOS (fake)
+
 
 
 ## Register Values

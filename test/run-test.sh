@@ -58,7 +58,7 @@ fi
 #
 # Spawn run the emulator with the cooked input.
 #
-export INPUT_FILE="${input}"
+export INPUT_FILE="$(pwd)/${input}"
 start=$(date +%s)
 echo " Starting $(date)"
 ./cpmulator -input file  -cd ../cpm-dist/ -directories -timeout 120 -ccp ccp | ansifilter &> "$output"

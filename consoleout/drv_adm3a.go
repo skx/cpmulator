@@ -149,6 +149,8 @@ func (a3a *Adm3AOutputDriver) PutCharacter(c uint8) {
 }
 
 // SetWriter will update the writer.
+//
+// This is used for testing.
 func (a3a *Adm3AOutputDriver) SetWriter(w io.Writer) {
 	a3a.writer = w
 }

@@ -1,4 +1,4 @@
-# Sample CP/M Binaries
+# `samples/`
 
 This directory contains some sample code, written in Z80 assembly, which was useful in testing my understanding when writing the emulator.
 
@@ -7,9 +7,9 @@ Other CP/M code within the repository includes:
 * The top-level [dist/](../dist) directory contains a complete program used to test the emulator.
 * The top-level [static/](../static/) directory contains some binaries which are always available when launching our emulator.
 
-More significant programs are available within the sister-repository:
+I've put together a reasonable comprehensive set of test-code which can be used to validate various CP/M emulators here:
 
-* https://github.com/skx/cpm-dist
+* https://github.com/skx/cpm-test
 
 
 

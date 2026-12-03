@@ -11,7 +11,7 @@ const terminal = new Terminal({
 terminal.open(document.getElementById("terminal"));
 terminal.focus();
 
-// Start the emulator in a seperate worker.
+// Start the emulator in a separate worker.
 const worker = new Worker("worker.js");
 
 let inputState = null;
