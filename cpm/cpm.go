@@ -11,7 +11,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"os"
 	"strconv"
@@ -147,9 +146,6 @@ type CPM struct {
 	// be used for writing characters to the console.
 	output *consoleout.ConsoleOut
 
-	// outputWriter is what we set our output with.
-	outputWriter io.Writer
-
 	// dma contains the address of the DMA area in RAM.
 	//
 	// The DMA area is used for all file I/O, and is 128 bytes in length.
@@ -198,7 +194,7 @@ type CPM struct {
 	// 15 -> P:
 	currentDrive uint8
 
-	// activeDrives holds the drives which aer logged in, as a bitmask
+	// activeDrives holds the drives which are logged in, as a bitmask
 	activeDrives uint16
 
 	// roDrives records read-only drives.
@@ -649,6 +645,9 @@ func New(options ...Option) (*CPM, error) {
 		}
 	}
 
+	// Configure input echo to use the normal output pipeline.
+	tmp.input.SetEchoWriter(tmp.output)
+
 	// Now return the configured structure.
 	return tmp, nil
 }
@@ -1056,12 +1055,6 @@ func (cpm *CPM) RunAutoExec(extra string) {
 	if len(text) > 0 {
 		cpm.input.StuffInput(text)
 	}
-}
-
-// SetOutputWriter changes the output writer to the given value.
-func (cpm *CPM) SetOutputWriter(w io.Writer) {
-	cpm.outputWriter = w
-	cpm.output.SetWriter(w)
 }
 
 // In is called to handle the I/O reading of a Z80 port.
