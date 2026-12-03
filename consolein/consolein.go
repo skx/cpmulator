@@ -24,9 +24,6 @@ var ErrInterrupted error = fmt.Errorf("INTERRUPTED")
 // violation it is handled indirectly.
 var ErrShowOutput error = fmt.Errorf("SHOW_OUTPUT")
 
-// consoleWriter is where echo'd characters are sent.
-var consoleWriter io.Writer = os.Stdout
-
 // ConsoleInput is the interface that must be implemented by anything
 // that wishes to be used as an input driver.
 //
@@ -85,7 +82,7 @@ func Register(name string, obj Constructor) {
 }
 
 // ConsoleIn holds our state, which is basically just a
-// pointer to the object handling our input
+// pointer to the object handling our input.
 type ConsoleIn struct {
 
 	// driver is the thing that actually reads our output.
@@ -98,6 +95,9 @@ type ConsoleIn struct {
 	// systemPrefix is the prefix to use to trigger the execution
 	// of system commands, on the host,  in the ReadLine function
 	systemPrefix string
+
+	// writer is where echoed input is sent.
+	writer io.Writer
 }
 
 // New is our constructor, it creates an input device which uses
@@ -127,7 +127,16 @@ func New(name string) (*ConsoleIn, error) {
 	return &ConsoleIn{
 		driver:  ctor(),
 		options: strings.ToUpper(options),
+		writer:  os.Stdout,
 	}, nil
+}
+
+// SetEchoWriter changes where echoed input is written.
+func (co *ConsoleIn) SetEchoWriter(w io.Writer) {
+	if w == nil {
+		w = io.Discard
+	}
+	co.writer = w
 }
 
 // SetSystemCommandPrefix enables the use of system-commands in our readline
@@ -229,12 +238,16 @@ func (co *ConsoleIn) BlockForCharacterWithEcho() (byte, error) {
 	if len(stuffed) > 0 {
 		c := stuffed[0]
 		stuffed = stuffed[1:]
-		fmt.Printf("%c", c)
+		if co.writer != nil {
+			fmt.Fprintf(co.writer, "%c", c)
+		}
 		return c, nil
 	}
 
 	c, err := co.driver.BlockForCharacterNoEcho()
-	fmt.Fprintf(consoleWriter, "%c", c)
+	if co.writer != nil {
+		fmt.Fprintf(co.writer, "%c", c)
+	}
 	return c, err
 }
 
@@ -256,7 +269,9 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 	eraseInput := func() {
 		for len(text) > 0 {
 			text = text[:len(text)-1]
-			fmt.Fprintf(consoleWriter, "\b \b")
+			if co.writer != nil {
+				fmt.Fprintf(co.writer, "\b \b")
+			}
 		}
 	}
 
@@ -295,7 +310,9 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 				if len(history)-offset < len(history) {
 					// replace with a suitable value, and show it
 					text = history[len(history)-offset]
-					fmt.Fprintf(consoleWriter, "%s", text)
+					if co.writer != nil {
+						fmt.Fprintf(co.writer, "%s", text)
+					}
 				}
 			}
 			continue
@@ -312,8 +329,9 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 
 			// replace with a suitable value, and show it
 			text = history[len(history)-offset]
-			fmt.Fprintf(consoleWriter, "%s", text)
-
+			if co.writer != nil {
+				fmt.Fprintf(co.writer, "%s", text)
+			}
 			continue
 		}
 
@@ -363,7 +381,9 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 			// remove the character from our text, and overwrite on the console
 			if len(text) > 0 {
 				text = text[:len(text)-1]
-				fmt.Fprintf(consoleWriter, "\b \b")
+				if co.writer != nil {
+					fmt.Fprintf(co.writer, "\b \b")
+				}
 			}
 			continue
 		}
@@ -376,7 +396,9 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 
 		// Finally if it was a printable character we'll keep it.
 		if unicode.IsPrint(rune(x)) {
-			fmt.Fprintf(consoleWriter, "%c", x)
+			if co.writer != nil {
+				fmt.Fprintf(co.writer, "%c", x)
+			}
 			text += string(x)
 		}
 	}
@@ -448,10 +470,4 @@ func (co *ConsoleIn) ReadLine(max uint8) (string, error) {
 
 	// Return the text
 	return text, nil
-}
-
-// SetWriter changes where the echoed input is written, and matches the pattern
-// from our output plugin(s).
-func SetWriter(w io.Writer) {
-	consoleWriter = w
 }
