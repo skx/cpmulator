@@ -53,7 +53,7 @@ func TestDriveChange(t *testing.T) {
 	out := l.GetOutput()
 	out = strings.ReplaceAll(out, "\n", "")
 	out = strings.ReplaceAll(out, "\r", "")
-	if out != `A>C>C>` {
+	if out != `A>C:C>C>EXIT` {
 		t.Fatalf("unexpected output '%v'", out)
 	}
 
