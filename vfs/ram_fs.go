@@ -41,7 +41,7 @@ type memHandle struct {
 	mu     sync.Mutex
 }
 
-// New creates a new in-memory filesystem.
+// NewRAMFS creates a new in-memory filesystem.
 func NewRAMFS() *RAMFS {
 	return &RAMFS{
 		files: make(map[string]*ramFile),
