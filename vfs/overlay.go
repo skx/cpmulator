@@ -83,12 +83,12 @@ func (o *OverlayFS) ReadDir(name string) ([]fs.DirEntry, error) {
 
 	// Embedded first.
 	for _, entry := range embedded {
-		entries[entry.Name()] = entry
+		entries[strings.ToUpper(entry.Name())] = entry
 	}
 
 	// Host entries override embedded entries.
 	for _, entry := range host {
-		entries[entry.Name()] = entry
+		entries[strings.ToUpper(entry.Name())] = entry
 	}
 
 	result := make([]fs.DirEntry, 0, len(entries))
