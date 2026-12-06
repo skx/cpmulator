@@ -32,9 +32,9 @@ One of the reasons this is a _modern_ emulator is that it eschews the use of dis
 
 Early CP/M versions don't have a notion of directories, instead they use "drives" as a means of storing/grouping/filing things.  Traditionally all systems had an `A:` drive, but there might be as many as 16 (`A:`-`P:`).
 
-We also ease usage by hiding case-distinctions in handling filenames; so you can run the binary `example.com` as `EXAMPLE`.
+To make things more ergonomic we try to hide case-distinctions when handling filenames; so for example once you've launched the emulator you can run the binary `example.com` by typing `EXAMPLE` (CP/M traditionally used upper-case for filenames, because the shell converts input into upper-case).
 
-Finally to allow you to automate common configuration, or setup things, we will automatically execute the file `AUTOEXEC.SUB` if both `A:SUBMIT.COM` and `A:AUTOEXEC.SUB` are present.
+As another ergonomic improvement, within the shell, command-history is available.  You can press `Ctrl-p` to recall the (p)revious entry, or `Ctrl-n` to get the (n)ext.  Finally to allow you to automate common configuration, or setup things, we will automatically execute the file `AUTOEXEC.SUB` if both `A:SUBMIT.COM` and `A:AUTOEXEC.SUB` are present.
 
 
 
@@ -44,7 +44,7 @@ A companion repository contains a collection of vintage CP/M software you can us
 
 * https://github.com/skx/cpm-dist
 
-[David Lee](https://github.com/davidly) has also put together a great repository containing various vintage CP/M compilers:
+And in a related repository [David Lee](https://github.com/davidly) has put together very complete collection of various vintage CP/M compilers:
 
 * https://github.com/davidly/cpm_compilers
 
@@ -87,6 +87,8 @@ Once launched you can explore, for example to run Zork type:
   * This will change to the G:-drive, which is where I've placed games.
 * `ZORK1`
   * This will launch the Zork1 binary.
+
+I don't expect anybody to run from Docker, but as a simple distribution mechanism it is a great way to bundle the emulator as well as a collection of binaries.
 
 
 
@@ -191,7 +193,7 @@ Internally the emulator consists of several "plugin-based" packages.  Although t
   * These are used to read keyboard input from the console, or from your web-browser in the case of the WASM version.
 * We have a notion of output-plugins.
   * [`consoleout/`](consoleout/)
-  * This is used to write output, to emulate different systems.
+  * These are used to write output, to emulate different systems.
 * We have a notion of filesystem plugins.
   * [`vfs/`](vfs/)
   * These allow all I/O operations to be routed to different handlers.
@@ -199,7 +201,7 @@ Internally the emulator consists of several "plugin-based" packages.  Although t
 
 The core of our application is of course the implementation of the BIOS and BDOS syscalls, all of which are implemented as accurately as possible (with the exception of those methods which relate to disk-drives).  You can see a complete list of our implemented syscalls by running `cpmulator -list-syscalls`.
 
-One of the reasons for this I/O abstraction is that we need to disable echoing when reading (single) characters from STDIN.  There isn't a simple and portable solution for this in golang, although the appropriate primitives exist so building such support isn't impossible, it just relies upon writing per-environment support, using something like the [ReadPassword](https://pkg.go.dev/golang.org/x/term#ReadPassword) function from the standard-library.
+One of the reasons for the I/O abstraction is that we need to disable echoing when reading (single) characters from STDIN.  There isn't a simple and portable solution for this in golang, although the appropriate primitives exist so building such support isn't impossible, it just relies upon writing per-environment support, using something like the [ReadPassword](https://pkg.go.dev/golang.org/x/term#ReadPassword) function from the standard-library.
 
 I sidestepped this whole problem initially, just invoking the `stty` binary to enable/disable the echoing of characters on-demand, but that only works on Linux, BSD, and Mac hosts.  To be properly portable I had to use the [termbox](https://github.com/nsf/termbox-go) library for all input, but that means we get no scrollback/history so there's a tradeoff to be made.
 
@@ -283,7 +285,7 @@ To avoid having to specify "-drive-a ... -drive-p" there is command-line flag `-
 
 # WASM
 
-There is now support for running cpmulator in a browser!  But it has to be said that it is not as  useful as it might be, as there is no easy way to gain access to your computer's filesystem.
+There is now support for running cpmulator in a browser!  But it has to be said that it is not as useful as it might be, as there is no easy way to gain access to your computer's filesystem.  So to ease that we embed a series of binaries beneath the [static/wasm/](static/wasm) directory in our source repository.  This gives you something to play with, and use, without the need for significant effort.
 
 We use our `vfs/` package to handle a filesystem which is a union of an in-RAM filesystem and the contents of the [`static/wasm`](static/wasm) directory tree.  The end result of this is that some binaries are available and files can be created, written, and updated.
 
