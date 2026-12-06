@@ -5,7 +5,6 @@
 //
 // The intention is that we can ship a number of binary CP/M
 // files within our emulator.
-//
 package static
 
 import "embed"
