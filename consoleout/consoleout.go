@@ -22,14 +22,13 @@ import (
 type ConsoleOutput interface {
 
 	// PutCharacter will output the specified character to the defined writer.
-	//
-	// The writer will default to STDOUT, but can be changed, via SetWriter.
 	PutCharacter(c uint8)
 
 	// GetName will return the name of the driver.
 	GetName() string
 
 	// SetWriter will update the writer.
+	// This is used for testing.
 	SetWriter(io.Writer)
 }
 
@@ -113,17 +112,25 @@ func (co *ConsoleOut) GetDriver() ConsoleOutput {
 	return co.driver
 }
 
+// Write implements io.Writer.
+//
+// We have this here so that our ConsoleIn abstraction has
+// somewhere to send the characters it wants to echo as part
+// of reading.
+func (co *ConsoleOut) Write(p []byte) (int, error) {
+	for _, c := range p {
+		co.PutCharacter(c)
+	}
+
+	return len(p), nil
+}
+
 // WriteString writes the given string, character by character, via our
 // selected output driver.
 func (co *ConsoleOut) WriteString(str string) {
 	for _, c := range str {
 		co.PutCharacter(uint8(c))
 	}
-}
-
-// SetWriter sets the given writer for our configured output driver.
-func (co *ConsoleOut) SetWriter(w io.Writer) {
-	co.driver.SetWriter(w)
 }
 
 // ChangeDriver allows changing our driver at runtime.
@@ -240,3 +247,11 @@ func (co *ConsoleOut) PutCharacter(c byte) {
 	//
 	co.driver.PutCharacter(c)
 }
+
+// Ensure our concrete implementations match our interfaces.
+var (
+	_ ConsoleOutput = (*Adm3AOutputDriver)(nil)
+	_ ConsoleOutput = (*AnsiOutputDriver)(nil)
+	_ ConsoleOutput = (*OutputLoggingDriver)(nil)
+	_ ConsoleOutput = (*NullOutputDriver)(nil)
+)

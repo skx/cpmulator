@@ -1,39 +1,38 @@
-
 #
 # The files we wish to generate.
 #
-all: A/\#.COM A/!CCP.COM A/!CTRLC.COM A/!DISABLE.COM A/!HOSTCMD.COM A/!INPUT.COM A/!OUTPUT.COM A/!PRNPATH.COM A/!VERSION.COM
+all: cli/A/\#.COM cli/A/!CCP.COM cli/A/!CTRLC.COM cli/A/!DISABLE.COM cli/A/!HOSTCMD.COM cli/A/!INPUT.COM cli/A/!OUTPUT.COM cli/A/!PRNPATH.COM cli/A/!VERSION.COM
 
 # cleanup
 clean:
-	rm A/*.COM
+	rm cli/A/*.COM
 
 #
 # How to build them all - repetitive.
 #
-A/\#.COM: comment.z80
-	pasmo comment.z80 A/#.COM
+cli/A/\#.COM: comment.z80
+	pasmo comment.z80 cli/A/#.COM
 
-A/!CCP.COM: ccp.z80 common.inc
-	pasmo ccp.z80 A/!CCP.COM
+cli/A/!CCP.COM: ccp.z80 common.inc
+	pasmo ccp.z80 cli/A/!CCP.COM
 
-A/!CTRLC.COM: ctrlc.z80 common.inc
-	pasmo ctrlc.z80 A/!CTRLC.COM
+cli/A/!CTRLC.COM: ctrlc.z80 common.inc
+	pasmo ctrlc.z80 cli/A/!CTRLC.COM
 
-A/!DISABLE.COM: disable.z80 common.inc
-	pasmo disable.z80 A/!DISABLE.COM
+cli/A/!DISABLE.COM: disable.z80 common.inc
+	pasmo disable.z80 cli/A/!DISABLE.COM
 
-A/!HOSTCMD.COM: hostcmd.z80 common.inc
-	pasmo hostcmd.z80 A/!HOSTCMD.COM
+cli/A/!HOSTCMD.COM: hostcmd.z80 common.inc
+	pasmo hostcmd.z80 cli/A/!HOSTCMD.COM
 
-A/!INPUT.COM: input.z80 common.inc
-	pasmo input.z80 A/!INPUT.COM
+cli/A/!INPUT.COM: input.z80 common.inc
+	pasmo input.z80 cli/A/!INPUT.COM
 
-A/!OUTPUT.COM: output.z80 common.inc
-	pasmo output.z80 A/!OUTPUT.COM
+cli/A/!OUTPUT.COM: output.z80 common.inc
+	pasmo output.z80 cli/A/!OUTPUT.COM
 
-A/!PRNPATH.COM: prnpath.z80 common.inc
-	pasmo prnpath.z80 A/!PRNPATH.COM
+cli/A/!PRNPATH.COM: prnpath.z80 common.inc
+	pasmo prnpath.z80 cli/A/!PRNPATH.COM
 
-A/!VERSION.COM: version.z80 common.inc
-	pasmo version.z80 A/!VERSION.COM
+cli/A/!VERSION.COM: version.z80 common.inc
+	pasmo version.z80 cli/A/!VERSION.COM

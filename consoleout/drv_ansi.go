@@ -27,6 +27,8 @@ func (ad *AnsiOutputDriver) PutCharacter(c uint8) {
 }
 
 // SetWriter will update the writer.
+//
+// This is used for testing.
 func (ad *AnsiOutputDriver) SetWriter(w io.Writer) {
 	ad.writer = w
 }

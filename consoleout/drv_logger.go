@@ -32,6 +32,8 @@ func (ol *OutputLoggingDriver) PutCharacter(c uint8) {
 }
 
 // SetWriter will update the writer.
+//
+// This is used for testing.
 func (ol *OutputLoggingDriver) SetWriter(w io.Writer) {
 	ol.writer = w
 }

@@ -1,53 +1,58 @@
-# cpmulator - A CP/M emulator written in golang
+# cpmulator
 
-This repository contains a CP/M emulator, with integrated CCP ("Console Command Processor", i.e. shell), which is designed to run CP/M binaries.  The project can be used to run many of the well-known CP/M programs:
+`cpmulator` is a modern and user-friendly emulator for running CP/M binaries, it comes complete with an integrated CCP ("Console Command Processor", i.e. shell) and can be distributed as a single binary.
 
-* The Aztec C-Compiler.
-* BASIC, both the BBC and Microsoft flavours.
-* Borland's Turbo Pascal.
-* Many early Infocom games:
+If you compile from source you can also easily embed an arbitrary number of CP/M binaries within the program, allowing you to ship a portable environment of related binaries.
+
+**This project is largely complete** as we've reached a point where all the binaries I expect to execute work as expected.  If you find a program that _doesn't_ work please [open an issue](https://github.com/skx/cpmulator/issues).
+
+
+
+## Purpose
+
+The emulator was designed to allow users to easily run z80 CP/M binaries, for example software such as:
+
+* BASIC
+  * BBC BASIC.
+  * Microsoft BASIC.
+  * etc.
+* Borland Turbo Pascal.
+* Infocom games:
   * Zork 1, 2, & 3.
   * Planetfall.
   * etc.
-* My own [lighthouse of doom](https://github.com/skx/lighthouse-of-doom/) text-based adventure game.
+* Various C-compilers such as the Aztec C-Compiler and HiSoft C
 * Wordstar.
 
-**This project is largely complete now**, as we've reached a point where all the binaries I expect to execute work as expected.  If you find a program that _doesn't_ work please [open an issue](https://github.com/skx/cpmulator/issues).
 
-> **NOTE** I've not implemented any notion of disk-support.  This means that opening, reading/writing, and closing files is absolutely fine, but any API call that refers to tracks, sectors, or disks will fail (with an "unimplemented syscall" error).
+
+## Modern?
+
+One of the reasons this is a _modern_ emulator is that it eschews the use of disks, instead normal files and directory are used by the emulator.
+
+Early CP/M versions don't have a notion of directories, instead they use "drives" as a means of storing/grouping/filing things.  Traditionally all systems had an `A:` drive, but there might be as many as 16 (`A:`-`P:`).
+
+To make things more ergonomic we try to hide case-distinctions when handling filenames; so for example once you've launched the emulator you can run the binary `example.com` by typing `EXAMPLE` (CP/M traditionally used upper-case for filenames, because the shell converts input into upper-case).
+
+As another ergonomic improvement, within the shell, command-history is available.  You can press `Ctrl-p` to recall the (p)revious entry, or `Ctrl-n` to get the (n)ext.  Finally to allow you to automate common configuration, or setup things, we will automatically execute the file `AUTOEXEC.SUB` if both `A:SUBMIT.COM` and `A:AUTOEXEC.SUB` are present.
+
+
+
+## Software?
 
 A companion repository contains a collection of vintage CP/M software you can use with this, or any other, CP/M emulator:
 
-* [https://github.com/skx/cpm-dist](https://github.com/skx/cpm-dist)
+* https://github.com/skx/cpm-dist
 
-[David Lee](https://github.com/davidly) has also put together a great repository containing various vintage CP/M compilers:
+And in a related repository [David Lee](https://github.com/davidly) has put together very complete collection of various vintage CP/M compilers:
 
-* [https://github.com/davidly/cpm_compilers](https://github.com/davidly/cpm_compilers)
-
-
-As an experimental feature it is now possible to compile the emulator to WASM, which lets you run CP/M binaries inside your browser see [#WASM](the later WASM section) for details.
+* https://github.com/davidly/cpm_compilers
 
 
 
+## WASM
 
-# Installation & Versioning
-
-This emulator is written using golang, so if you have a working golang toolchain you can install in the standard way:
-
-```
-go install github.com/skx/cpmulator@latest
-```
-
-If you were to clone this repository to your local system you could build, and install it, by running:
-
-```
-go build .
-go install .
-```
-
-If neither of these options are suitable you may download a binary from [our release page](https://github.com/skx/cpmulator/releases).
-
-Releases will be made as/when features seem to justify it, but it should be noted that I consider the CLI tool, and the emulator itself, the "product".  That means that the internal APIs can and will change around as necessary.
+As of the most recent release it is also possible to compile the emulator to WASM, which allows you to bundle the emulator, and a set of embedded binaries, and serve them over the internet.  Open the result in your browser and you have a real working system!
 
 
 
@@ -56,15 +61,25 @@ Releases will be made as/when features seem to justify it, but it should be note
 
 
 
+## Installation
+
+This emulator is written using golang, so if you have a working golang toolchain you can download and install in the standard way:
+
+```
+go install github.com/skx/cpmulator@latest
+```
+
+If you prefer you can clone the repository and build the CLI as well as the WASM version by running `make`.
+
+
+
 ## Docker-based Quick Start
 
-If you've got docker installed you can launch things by running:
+If you've got docker installed you can run the emulator by executing the following command (note that you **must** run with the `-t` and `-i` flags):
 
 ```sh
 docker run --pull=always -t -i ghcr.io/skx/cpmulator:master
 ```
-
-**NOTE** You must run with the `-t` and `-i` flags, otherwise the console will be broken.
 
 Once launched you can explore, for example to run Zork type:
 
@@ -72,6 +87,8 @@ Once launched you can explore, for example to run Zork type:
   * This will change to the G:-drive, which is where I've placed games.
 * `ZORK1`
   * This will launch the Zork1 binary.
+
+I don't expect anybody to run from Docker, but as a simple distribution mechanism it is a great way to bundle the emulator as well as a collection of binaries.
 
 
 
@@ -93,12 +110,11 @@ Once launched you can explore, for example to run Zork type:
 
 # Usage
 
-If you launch `cpmulator` with no arguments then the default CCP will be launched, dropping you into a shell:
+If you launch `cpmulator` with no arguments then the default CCP will be executed, dropping you into the standard CP/M shell:
 
 ```sh
 $ cpmulator
 A>dir
-
 A: LICENSE .    | README  .MD  | CPMULATO.    | GO      .MOD
 A: GO      .SUM | MAIN    .GO  | RET     .COM
 
@@ -157,40 +173,54 @@ There are many available command-line options, which are shown in the output of 
 * `-cd /path/to/directory`
   * Change to the given directory before running.
 * `-directories`
-  * Use directories on the host for drive-contents, discussed later in this document.
+  * Use directories on the host for drive-contents, rather than the current working directory, discussed later in this document.
 * `-embed`
-  * Enable/Disable the embedded binaries we unconditionally add to the A:-drive.  (The utilities to change the output driver, toggle debugging, etc.)
+  * Enable/Disable the included binaries which are embedded within the emulator at build-time.
 * `-log-path /path/to/file`
   * Output debug-logs to the given file, creating it if necessary.
-* `-prn-path /path/to/file`
-  * All output which CP/M sends to the "printer" will be written to the given file.
-* `-list-syscalls`
-  * Dump the list of implemented BDOS and BIOS syscalls.
-* `-list-input-drivers` and `-list-output-drivers` to see the available I/O driver-names, which may then be selected via the `-input` and `-output` flags.
 * `-version`
   * Show the version number of the emulator, and exit.
 
 
 
-## Startup Processing
 
-There is support for running commands when the emulator starts, automatically:
+# Implementation
 
-* If `SUBMIT.COM` **and** `AUTOEXEC.SUB` exist on A:
-* Then the contents of `AUTOEXEC.SUB` will be executed.
+Internally the emulator consists of several "plugin-based" packages.  Although these plugins are not external we allow a lot of things to be changed:
 
-We secretly run "`SUBMIT AUTOEXEC`" to achieve this, as you might expect.  This allows you to customize the emulator, or perform other "one-time" setup via the options described in the next section.
+* We have a notion of input-plugins.
+  * [`consolein/`](consolein/)
+  * These are used to read keyboard input from the console, or from your web-browser in the case of the WASM version.
+* We have a notion of output-plugins.
+  * [`consoleout/`](consoleout/)
+  * These are used to write output, to emulate different systems.
+* We have a notion of filesystem plugins.
+  * [`vfs/`](vfs/)
+  * These allow all I/O operations to be routed to different handlers.
+  * For example we have a filesystem driver that works on our embedded binaries, and another that works on the host filesystem.
+
+The core of our application is of course the implementation of the BIOS and BDOS syscalls, all of which are implemented as accurately as possible (with the exception of those methods which relate to disk-drives).  You can see a complete list of our implemented syscalls by running `cpmulator -list-syscalls`.
+
+One of the reasons for the I/O abstraction is that we need to disable echoing when reading (single) characters from STDIN.  There isn't a simple and portable solution for this in golang, although the appropriate primitives exist so building such support isn't impossible, it just relies upon writing per-environment support, using something like the [ReadPassword](https://pkg.go.dev/golang.org/x/term#ReadPassword) function from the standard-library.
+
+I sidestepped this whole problem initially, just invoking the `stty` binary to enable/disable the echoing of characters on-demand, but that only works on Linux, BSD, and Mac hosts.  To be properly portable I had to use the [termbox](https://github.com/nsf/termbox-go) library for all input, but that means we get no scrollback/history so there's a tradeoff to be made.
+
+By default input will be read via `termbox` but you may you specify a different driver via the CLI arguments:
+
+* `cpmulator -input xxx`
+  * Use the input-driver named `xxx`.
+* `cpmulator -list-input-drivers`
+  * List all available input-drivers.
+
+(Remember you can change this at run-time too, by running "`A:!INPUT stty`", for example.)
 
 
 
-## Runtime Behaviour Changes
+## BIOS Extensions
 
-There are a small number of [extensions](EXTENSIONS.md) added to the BIOS functionality we provide, and these extensions allow changing some aspects of the emulator at runtime.
+In addition to implementing the standards BDOS and BIOS system-calls I've added a small number of [BIOS extensions](EXTENSIONS.md), these additions allow the ability to change behaviour of the emulator at runtime.
 
-The behaviour changing is achieved by having a small number of .COM files invoke the extension functions, and these binaries are embedded within our emulator to improve ease of use, via the [static/](static/) directory in our source-tree.  This means no matter what you'll always find some binaries installed on A:, despite not being present in reality - you can disable the appearance of these binaries via the `-embed=false` command-line flag, and of course you can disable this behaviour at runtime using the runtime mechanism!  Run `A:!DISABLE` with no arguments to see usage-information.
-
-
-> **NOTE** To avoid naming collisions all our embedded binaries are named with a `!` prefix, except for `#.COM` which is designed to be used as a comment-binary.
+Of course making system-calls available is pointless unless something exists to call them, so to that end the CLI emulator embeds a bunch of binaries upon the `A:` which will invoke them.
 
 
 ### CCP Handling
@@ -232,162 +262,34 @@ There are some options which can change/improve newline handling, I prefer to ru
 
 # Drives vs. Directories
 
-By default when you launch `cpmulator` with no arguments you'll be presented with the CCP interface, with A: as the current drive.   In this mode A:, B:, C:, and all other drives, will refer to the current-working directory from which you launched the emulator.  This is perhaps the most practical way to get started, but it means that files are repeated across drives:
+By default when you launch `cpmulator` with no arguments you'll be presented with the CCP interface, with `A:` as the current drive.   In this mode `A:`, `B:`, `C:`, and all other drives, will refer to the working directory from which you launched the emulator.  This is perhaps the most practical way to get started, but it means that files are repeated across drives:
 
-* i.e. "`A:FOO`" is the same as "`B:FOO`", and if you delete "`C:FOO`" you'll find it has vanished from all drives.
-  * In short "`FOO`" will exist on drives `A:` all the way through to `P:`.
+* i.e. "`A:FOO`" is the same as "`B:FOO`", is the same as "`D:FOO`", and is the same as "`O:FOO`", etc, etc.
 
-If you prefer you may configure drives to be distinct, each drive referring to a distinct sub-directory upon the host system (i.e. the machine you're running on):
-
-```sh
-$ mkdir A/  ; touch A/LS.COM ; touch A/FOO.COM
-$ mkdir B/  ; touch B/DU.COM ; touch B/BAR.COM
-$ mkdir G/  ; touch G/ME.COM ; touch G/BAZ.COM
-```
-
-Now if you launch the emulator you'll see only the files which _should_ be visible on the appropriate drive:
-
-
-```sh
-$ cpmulator -directories
-A>DIR A:
-A: FOO     .COM | LS      .COM
-
-A>DIR B:
-B: BAR     .COM | DU      .COM
-
-A>DIR G:
-G: BAZ     .COM | ME      .COM
-
-A>DIR E:
-No file
-```
-
-A companion repository contains a larger collection of vintage CP/M software you can use with this emulator:
-
-* [https://github.com/skx/cpm-dist](https://github.com/skx/cpm-dist)
-
-This is arranged into subdirectories, on the assumption you'll run with the `-directories` flag, and the drives are thus used as a means of organization.  For example you might want to look at games, on the `G:` drive, or the BASIC interpreters on the `B:` drive:
-
-```
-frodo ~/Repos/github.com/skx/cpm-dist $ cpmulator  -directories
-A>g:
-G>dir *.com
-G: HITCH   .COM | LEATHER .COM | LIHOUSE .COM | PLANET  .COM
-G: ZORK1   .COM | ZORK2   .COM | ZORK3   .COM
-
-G>dir b:*.com
-B: MBASIC  .COM | OBASIC  .COM | TBASIC  .COM
-```
-
-You can also point specific drives to particular paths via the `-drive-X` command-line arguments.  For example the following would have A: and B: pointed to custom paths, and C:-P: using the current working directory:
+You may point specific drives to particular paths via the `-drive-X` command-line arguments.  For example the following would have A: and B: pointed to custom paths, and `C:`-`P:` using the current working directory:
 
 ```
 $ cpmulator -drive-a /tmp -drive-b ~/Repos/github.com/skx/cpm-dist/G/
 ```
 
+To avoid having to specify "-drive-a ... -drive-p" there is command-line flag `-directories` which will bind each drive to the appropriate named sub-directory:
 
-
-
-# Implemented Syscalls
-
-
-You can see the list of implemented syscalls, along with a mention of how complete their implementation is, by running:
-
-```
-$ cpmulator -list-syscalls
-BDOS
-    00 P_TERMCPM
-    01 C_READ
-    02 C_WRITE
-    03 A_READ
-..snip..
-BIOS
-    00  BOOT
-    01  WBOOT
-..snip..
-```
-
-Items marked "FAKE" return "appropriate" values, rather than real values.  Or are otherwise incomplete.
-
-> The only functions with significantly different behaviour are those which should send a single character to the printer (BDOS "L_WRITE" / BIOS "LIST"), they actually send their output to the file `print.log` in the current-directory, creating it if necessary.  (The path may be altered via the `-prn-path` command-line argument.)
-
-The implementation of the syscalls is the core of our emulator, and they can be found here:
-
-* [cpm/cpm_bdos.go](cpm/cpm_bdos.go) - BDOS functions.
-  * https://www.seasip.info/Cpm/bdos.html
-* [cpm/cpm_bios.go](cpm/cpm_bios.go) - BIOS functions.
-  * https://www.seasip.info/Cpm/bios.html
+* `A:` is mapped to `A/`
+* `B:` is mapped to `B/`
+* ..
+* `O:` is mapped to `O/`
+* `P:` is mapped to `P/`
 
 
 
 
-# Portability
+# WASM
 
-The CP/M input handlers need to disable echoing when reading (single) characters from STDIN.  There isn't a simple and portable solution for this in golang, although the appropriate primitives exist so building such support isn't impossible, it just relies upon writing per-environment support, using something like the [ReadPassword](https://pkg.go.dev/golang.org/x/term#ReadPassword) function from the standard-library.
+There is now support for running cpmulator in a browser!  But it has to be said that it is not as useful as it might be, as there is no easy way to gain access to your computer's filesystem.  So to ease that we embed a series of binaries beneath the [static/wasm/](static/wasm) directory in our source repository.  This gives you something to play with, and use, without the need for significant effort.
 
-I sidestepped this whole problem initially, just invoking the `stty` binary to enable/disable the echoing of characters on-demand, but that only works on Linux, BSD, and Mac hosts.  To be properly portable I had to use the [termbox](https://github.com/nsf/termbox-go) library for all input, but that means we get no scrollback/history so there's a tradeoff to be made.
+We use our `vfs/` package to handle a filesystem which is a union of an in-RAM filesystem and the contents of the [`static/wasm`](static/wasm) directory tree.  The end result of this is that some binaries are available and files can be created, written, and updated.
 
-By default input will be read via `termbox` but you may you specify a different driver via the CLI arguments:
-
-* `cpmulator -input xxx`
-  * Use the input-driver named `xxx`.
-* `cpmulator -list-input-drivers`
-  * List all available input-drivers.
-
-(Remember you can change this at run-time too, by running "`A:!INPUT stty`", for example.)
-
-
-
-
-# Debugging Failures & Tweaking Behaviour
-
-When an unimplemented BIOS call is attempted the program it will abort with a fatal error, for example:
-
-```
-$ ./cpmulator FOO.COM
-{"time":"2024-04-14T15:39:34.560609302+03:00",
-  "level":"ERROR",
-  "msg":"Unimplemented syscall",
-  "syscall":255,
-  "syscallHex":"0xFF"}
-Error running FOO.COM: UNIMPLEMENTED
-```
-
-If things are _mostly_ working, but something is not quite producing the correct result then we have some notes on debugging:
-
-* [DEBUGGING.md](DEBUGGING.md)
-
-For reference the memory map of our CP/M looks like this:
-
-* 0x0000 - Start of RAM
-* 0xDE00 - The CCP
-* 0xF000 - The BDOS (fake)
-* 0xFE00 - The BIOS (fake)
-
-
-
-
-# WASM Option
-
-There is now support for running cpmulator in a browser, but it has to be said that it is not as  useful as it might be, as there is no real support for a writeable filesystem.
-
-That said our emulator *does* allow binaries to be embedded within it, as our build process will automatically include files located within the [static/](static/) directory in our source tree.  This will allow you to ship an application with embedded commands, etc, although the big caveat is that the user cannot delete files, create new files, or edit files.
-
-To build the WASM version of the emulator, and setup the output you can use the included `Makefile`:
-
-```
-make wasm
-```
-
-To test including a binary you could run this first, which will result in the user being able to execute "G:LIHOUSE" when they've opened the application:
-
-```
-cp -R dist/ static/G
-make wasm
-```
-
-Once you've built things, then you can serve the contents of `web/` over HTTP/HTTPS and interact with it as you'd expect.  **NOTE**: As we use a SharedArrayBuffer we need to ensure we serve two headers:
+To build the WASM version of the emulator just run `make`.  Once compiled you may then serve the contents of `web/` over HTTP/HTTPS and interact with it as you'd expect.  **NOTE**: As we use a SharedArrayBuffer we need to ensure we serve two headers:
 
 * `Cross-Origin-Opener-Policy: same-origin`
 * `Cross-Origin-Embedder-Policy: require-corp`
@@ -397,6 +299,12 @@ To ease this I've placed a trivial HTTP server alongside the client code:
 ```
 cd web
 python3 index.py
+```
+
+Run that, then open http://127.0.0.1:8000/ in your browser and you'll be presented with a command-prompt.  As there is a a simple text-based adventure game included beneath `static/G` you'll be able to run that by entering:
+
+```
+G:LIHOUSE
 ```
 
 
