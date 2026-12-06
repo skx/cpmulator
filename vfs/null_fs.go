@@ -3,6 +3,7 @@ package vfs
 import (
 	"errors"
 	"io/fs"
+	"log/slog"
 )
 
 var (
@@ -13,12 +14,20 @@ var (
 // NullFS is a filesystem implementation which denies all
 // operations, and contains no files.
 type NullFS struct {
+	// log is our log handle
+	log *slog.Logger
 }
 
 // NewNullFS creates a new instance of this object,
 // wrapping the given filesystem.
 func NewNullFS() *NullFS {
 	return &NullFS{}
+}
+
+// SetLog ensures we can log our operations
+func (n *NullFS) SetLog(l *slog.Logger) {
+	n.log = l.With(slog.Group("vfs",
+		slog.String("instance", "nullfs")))
 }
 
 // Open should open a file from within the filesystem.
