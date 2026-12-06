@@ -79,7 +79,7 @@ func TestFCBFromString(t *testing.T) {
 	if f.GetType() != "   " {
 		t.Fatalf("unexpected suffix '%v'", f.GetType())
 	}
-	if f.GetCacheKey() != "FOO        " {
+	if f.GetCacheKey() != "BFOO        " {
 		t.Fatalf("name wrong, got '%v'", f.GetCacheKey())
 	}
 
@@ -109,7 +109,7 @@ func TestFCBFromString(t *testing.T) {
 	if f.GetFileName() != "THIS-IS-.LON" {
 		t.Fatalf("wrong name returned, got %v", f.GetFileName())
 	}
-	if f.GetCacheKey() != "THIS-IS-LON" {
+	if f.GetCacheKey() != "CTHIS-IS-LON" {
 		t.Fatalf("wrong cache returned, got %v", f.GetCacheKey())
 	}
 
@@ -141,7 +141,7 @@ func TestFCBFromString(t *testing.T) {
 	f.Name[1] = 0x01
 	f.Type[0] = 0x00
 	f.Type[1] = 0x01
-	if f.GetCacheKey() != "           " {
+	if f.GetCacheKey() != "A           " {
 		t.Fatalf("wrong cache returned, got %v", f.GetCacheKey())
 	}
 

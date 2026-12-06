@@ -131,12 +131,12 @@ type CPM struct {
 	// vfs contains our virtual filesystem(s)
 	vfs *vfs.VFS
 
-	// files is the cache we use for File handles - to avoid having to open
+	// fileHandles is the cache we use for File handles - to avoid having to open
 	// close files on the host-side during every operation.
 	//
 	// The key is the name of the CP/M file, inside the guest.  (i.e. "FOO.BAR"
 	// rather than A/FOO.BAR which might be the ultimate path on the host.)
-	files map[string]FileCache
+	fileHandles map[string]FileCache
 
 	// input contains the handle to the dynamically loaded driver which may
 	// be used for reading from the console.
@@ -626,7 +626,7 @@ func New(options ...Option) (*CPM, error) {
 		context:      context.Background(),
 		ccp:          DefaultCCP,
 		dma:          DefaultDMAAddress,
-		files:        make(map[string]FileCache),
+		fileHandles:  make(map[string]FileCache),
 		input:        iDriver,
 		output:       oDriver,
 		log:          slog.Default(),
@@ -898,10 +898,10 @@ func (cpm *CPM) Execute(args []string) error {
 	// Reset any cached filehandles.
 	//
 	// This is only required when running the CCP, as there we're persistent.
-	for _, obj := range cpm.files {
+	for _, obj := range cpm.fileHandles {
 		obj.handle.Close()
 	}
-	cpm.files = make(map[string]FileCache)
+	cpm.fileHandles = make(map[string]FileCache)
 
 	// Create the CPU, pointing to our memory, and setting the initial program counter
 	// to point to our expected entry-point.

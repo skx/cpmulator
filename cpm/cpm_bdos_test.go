@@ -1793,7 +1793,7 @@ func TestIssue241(t *testing.T) {
 	if !fileExists("TEST.241") {
 		t.Fatalf("failed to create file")
 	}
-	if len(c.files) != 1 {
+	if len(c.fileHandles) != 1 {
 		t.Fatalf("unexpectedly missing cached filehandle object")
 	}
 
@@ -1809,7 +1809,7 @@ func TestIssue241(t *testing.T) {
 	}
 
 	// And our cached list should be empty
-	if len(c.files) != 0 {
+	if len(c.fileHandles) != 0 {
 		t.Fatalf("unexpectedly cached filehandle object is still present")
 	}
 }

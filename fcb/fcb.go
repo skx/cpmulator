@@ -135,6 +135,9 @@ func (f *FCB) GetFileName() string {
 func (f *FCB) GetCacheKey() string {
 	var t strings.Builder
 
+	// Drive first
+	t.WriteString(string(f.Drive + 'A'))
+
 	// Name
 	for _, c := range f.Name {
 		if unicode.IsPrint(rune(c)) {
