@@ -202,7 +202,7 @@ func TestEmbeddedFSOpenReturnsIndependentReaders(t *testing.T) {
 
 	buf := make([]byte, 5)
 
-	if _, err := first.Read(buf); err != nil {
+	if _, err = first.Read(buf); err != nil {
 		t.Fatal(err)
 	}
 
@@ -757,7 +757,7 @@ func TestEmbeddedFileSeekCurrent(t *testing.T) {
 
 	buf := make([]byte, 5)
 
-	if _, err := f.Read(buf); err != nil {
+	if _, err = f.Read(buf); err != nil {
 		t.Fatal(err)
 	}
 
@@ -907,7 +907,7 @@ func TestEmbeddedFileReadAfterClose(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1041,7 +1041,7 @@ func TestEmbeddedFSIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1076,24 +1076,24 @@ func TestEmbeddedFSIntegration(t *testing.T) {
 	}
 	defer f.Close()
 
-	if _, err := f.Write([]byte("modified")); !errors.Is(err, fs.ErrPermission) {
+	if _, err = f.Write([]byte("modified")); !errors.Is(err, fs.ErrPermission) {
 		t.Errorf("Write() error = %v, want %v", err, fs.ErrPermission)
 	}
 
-	if err := f.Truncate(0); !errors.Is(err, fs.ErrPermission) {
+	if err = f.Truncate(0); !errors.Is(err, fs.ErrPermission) {
 		t.Errorf("Truncate() error = %v, want %v", err, fs.ErrPermission)
 	}
 
 	// Verify filesystem-level modifications are forbidden.
-	if _, err := e.Create("new.txt"); !errors.Is(err, fs.ErrPermission) {
+	if _, err = e.Create("new.txt"); !errors.Is(err, fs.ErrPermission) {
 		t.Errorf("Create() error = %v, want %v", err, fs.ErrPermission)
 	}
 
-	if err := e.Rename("docs/readme.txt", "new.txt"); !errors.Is(err, fs.ErrPermission) {
+	if err = e.Rename("docs/readme.txt", "new.txt"); !errors.Is(err, fs.ErrPermission) {
 		t.Errorf("Rename() error = %v, want %v", err, fs.ErrPermission)
 	}
 
-	if err := e.Remove("docs/readme.txt"); !errors.Is(err, fs.ErrPermission) {
+	if err = e.Remove("docs/readme.txt"); !errors.Is(err, fs.ErrPermission) {
 		t.Errorf("Remove() error = %v, want %v", err, fs.ErrPermission)
 	}
 

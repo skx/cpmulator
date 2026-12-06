@@ -193,17 +193,17 @@ func TestOverlayFSCreate(t *testing.T) {
 
 	content := []byte("new host file")
 
-	if _, err := f.Write(content); err != nil {
+	if _, err = f.Write(content); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	got, err := os.ReadFile(filepath.Join(root, "new.txt"))
-	if err != nil {
-		t.Fatal(err)
+	got, err2 := os.ReadFile(filepath.Join(root, "new.txt"))
+	if err2 != nil {
+		t.Fatal(err2)
 	}
 
 	if string(got) != string(content) {
@@ -219,17 +219,17 @@ func TestOverlayFSCreateNestedFile(t *testing.T) {
 		t.Fatalf("Create() error = %v", err)
 	}
 
-	if _, err := f.Write([]byte("nested")); err != nil {
+	if _, err = f.Write([]byte("nested")); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	got, err := os.ReadFile(filepath.Join(root, "a/b/c/file.txt"))
-	if err != nil {
-		t.Fatal(err)
+	got, err2 := os.ReadFile(filepath.Join(root, "a/b/c/file.txt"))
+	if err2 != nil {
+		t.Fatal(err2)
 	}
 
 	if string(got) != "nested" {
@@ -245,11 +245,11 @@ func TestOverlayFSCreateOverridesReadonlyFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := f.Write([]byte("host replacement")); err != nil {
+	if _, err = f.Write([]byte("host replacement")); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		t.Fatal(err)
 	}
 
@@ -819,11 +819,11 @@ func TestOverlayFSIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := f.Write([]byte("new host file")); err != nil {
+	if _, err = f.Write([]byte("new host file")); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		t.Fatal(err)
 	}
 

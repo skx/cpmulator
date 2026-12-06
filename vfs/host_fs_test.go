@@ -262,17 +262,17 @@ func TestHostFSCreate(t *testing.T) {
 
 	content := []byte("hello world")
 
-	if _, err := f.Write(content); err != nil {
+	if _, err = f.Write(content); err != nil {
 		t.Fatalf("Write() error = %v", err)
 	}
 
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		t.Fatalf("Close() error = %v", err)
 	}
 
-	got, err := os.ReadFile(filepath.Join(root, "hello.txt"))
-	if err != nil {
-		t.Fatal(err)
+	got, err2 := os.ReadFile(filepath.Join(root, "hello.txt"))
+	if err2 != nil {
+		t.Fatal(err2)
 	}
 
 	if string(got) != string(content) {
@@ -288,17 +288,17 @@ func TestHostFSCreateNestedDirectories(t *testing.T) {
 		t.Fatalf("Create() error = %v", err)
 	}
 
-	if _, err := f.Write([]byte("nested")); err != nil {
+	if _, err = f.Write([]byte("nested")); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	got, err := os.ReadFile(filepath.Join(root, "a/b/c/file.txt"))
-	if err != nil {
-		t.Fatal(err)
+	got, err2 := os.ReadFile(filepath.Join(root, "a/b/c/file.txt"))
+	if err2 != nil {
+		t.Fatal(err2)
 	}
 
 	if string(got) != "nested" {
@@ -316,17 +316,17 @@ func TestHostFSCreateTruncatesExistingFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := f.Write([]byte("new")); err != nil {
+	if _, err = f.Write([]byte("new")); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	got, err := os.ReadFile(filepath.Join(root, "file.txt"))
-	if err != nil {
-		t.Fatal(err)
+	got, err2 := os.ReadFile(filepath.Join(root, "file.txt"))
+	if err2 != nil {
+		t.Fatal(err2)
 	}
 
 	if string(got) != "new" {
@@ -717,18 +717,18 @@ func TestHostFSIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := f.Write([]byte("virtual filesystem")); err != nil {
+	if _, err = f.Write([]byte("virtual filesystem")); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		t.Fatal(err)
 	}
 
 	// Stat the file.
-	info, err := h.Stat("docs/readme.txt")
-	if err != nil {
-		t.Fatal(err)
+	info, err2 := h.Stat("docs/readme.txt")
+	if err2 != nil {
+		t.Fatal(err2)
 	}
 
 	if info.Size() != int64(len("virtual filesystem")) {
