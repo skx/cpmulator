@@ -535,7 +535,7 @@ func TestOverlayFSReadDirWritableOverridesReadonly(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	o = NewOverlayFS(writable, readonly)
+	o := NewOverlayFS(writable, readonly)
 
 	entries, err := o.ReadDir(".")
 	if err != nil {
