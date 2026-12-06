@@ -515,7 +515,7 @@ func TestOverlayFSReadDirMergesLayers(t *testing.T) {
 }
 
 func TestOverlayFSReadDirWritableOverridesReadonly(t *testing.T) {
-	o, root := newTestOverlayFS(t)
+	_, root := newTestOverlayFS(t)
 
 	writeOverlayTestFile(t, root, "shared.txt", "host")
 
