@@ -1,0 +1,29 @@
+
+
+                ; This is a simple example program written in assembler
+                ;
+                ; Assemble it via:
+                ;
+                ;   ASM hello
+                ;
+                ; This will produce two output files:
+                ;
+                ;   HELLO.PRN - This can be ignored
+                ;   HELLO.HEX - The loader will use this
+                ;
+                ; Once this has been done run the loader:
+                ;
+                ;   LOAD hello
+                ;
+                ; This will read "hello.hex" and produce "hello.com", which you can then
+                ; run.
+                ;
+                
+ 0100                   ORG     0100H           ; CP/M base of TPA (transient program area)
+ 0100 0E09              MVI     C,09H           ; Print string function
+ 0102 110901            LXI     D,MESSAGE       ; Point
+ 0105 CD0500            CALL    0005H           ; Call bdos
+ 0108 C9                RET                     ; To cp/m
+ 0109 0D0A48656CMESSAGE:DB      0DH,0AH,'Hello, World!',0DH,0AH,'$'
+ 011B                   END
+
