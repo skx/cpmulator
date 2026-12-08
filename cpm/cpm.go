@@ -633,8 +633,8 @@ func New(options ...Option) (*CPM, error) {
 		prnPath:      DefaultPrinterPath,
 		start:        0x0100,
 		launchTime:   time.Now(),
-		biosAddress:  envNumber("BIOS_ADDRESS", 0xFE00),
-		bdosAddress:  envNumber("BDOS_ADDRESS", 0xFA00),
+		biosAddress:  envNumber("BIOS_ADDRESS", 0xFC00),
+		bdosAddress:  envNumber("BDOS_ADDRESS", 0xF800),
 	}
 
 	// Allow options to override our defaults
