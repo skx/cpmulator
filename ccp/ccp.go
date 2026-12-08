@@ -41,6 +41,11 @@ var (
 	ccpFiles embed.FS
 )
 
+const (
+	// CCPStart is the ORG of the compiled CCP
+	CCPStart uint16 = 0xEC00
+)
+
 // init sets up our global ccp array, by adding the two embedded CCPs to
 // the array, with suitable names/offsets.
 func init() {
@@ -50,7 +55,7 @@ func init() {
 	ccps = append(ccps, Flavour{
 		Name:        "ccp",
 		Description: "CP/M v2.2skx",
-		Start:       0xDE00,
+		Start:       CCPStart,
 		Bytes:       ccp,
 	})
 
@@ -59,7 +64,7 @@ func init() {
 	ccps = append(ccps, Flavour{
 		Name:        "ccpz",
 		Description: "CCPZ v4.1skx",
-		Start:       0xDE00,
+		Start:       CCPStart,
 		Bytes:       ccpz,
 	})
 }
