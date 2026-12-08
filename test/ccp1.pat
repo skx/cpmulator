@@ -1,5 +1,5 @@
 Console input:file
 Console output:adm-3a
-BIOS:0xFE00
-BDOS:0xFA00
+BIOS:0xFC00
+BDOS:0xF800
 CCP:ccp
