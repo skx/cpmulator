@@ -2,6 +2,7 @@ package vfs
 
 import (
 	"io/fs"
+	"log/slog"
 	"slices"
 	"strings"
 )
@@ -23,6 +24,9 @@ type OverlayFS struct {
 
 	// readonly holds the read only layer
 	readonly FS
+
+	// log is our log handle
+	log *slog.Logger
 }
 
 // NewOverlayFS creates a new union filesystem, using the two
@@ -32,6 +36,12 @@ func NewOverlayFS(writable FS, readonly FS) *OverlayFS {
 		writable: writable,
 		readonly: readonly,
 	}
+}
+
+// SetLog ensures we can log our operations
+func (o *OverlayFS) SetLog(l *slog.Logger) {
+	o.log = l.With(slog.Group("vfs",
+		slog.String("instance", "overlayfs")))
 }
 
 // Open allows opening a file.

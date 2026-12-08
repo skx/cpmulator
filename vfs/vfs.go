@@ -13,6 +13,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"log/slog"
 )
 
 var (
@@ -47,6 +48,9 @@ type File interface {
 // file operations, which will allow pluggable interfaces without being coupled to
 // a specific thing.
 type FS interface {
+
+	// SetLog ensures we have a log of our VFS operations
+	SetLog(l *slog.Logger)
 
 	// Open opens an existing file.
 	Open(name string) (File, error)

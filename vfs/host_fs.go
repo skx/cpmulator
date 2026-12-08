@@ -2,6 +2,7 @@ package vfs
 
 import (
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,6 +12,9 @@ import (
 // to the host filesystem.
 type HostFS struct {
 	root string
+
+	// logging handle might be null
+	log *slog.Logger
 }
 
 // NewHostFS creates a new instance of this virtual filesystem,
@@ -24,6 +28,12 @@ func NewHostFS(root string) (*HostFS, error) {
 	return &HostFS{root: abs}, nil
 }
 
+// SetLog ensures we can log our operations
+func (h *HostFS) SetLog(l *slog.Logger) {
+	h.log = l.With(slog.Group("vfs",
+		slog.String("instance", "hostfs")))
+}
+
 // resolve converts a filesystem-relative name into a host path.
 //
 // It attempts to reject absolute paths and paths that escape
@@ -31,6 +41,10 @@ func NewHostFS(root string) (*HostFS, error) {
 func (h *HostFS) resolve(name string) (string, error) {
 
 	if filepath.IsAbs(name) {
+		if h.log != nil {
+			h.log.Info("invalid filesystem",
+				slog.String("name", name))
+		}
 		return "", fs.ErrInvalid
 	}
 
@@ -44,7 +58,15 @@ func (h *HostFS) resolve(name string) (string, error) {
 		return "", fs.ErrPermission
 	}
 
-	return filepath.Join(h.root, clean), nil
+	out := filepath.Join(h.root, clean)
+
+	if h.log != nil {
+		h.log.Info("resolved path",
+			slog.String("in", name),
+			slog.String("out", out))
+	}
+
+	return out, nil
 }
 
 // matchCase tries to match the case of a given file
@@ -78,6 +100,12 @@ func (h *HostFS) Open(name string) (File, error) {
 		return nil, err
 	}
 
+	if h.log != nil {
+		h.log.Info("open",
+			slog.String("name", name),
+			slog.String("path", path))
+	}
+
 	f, err := os.OpenFile(path, os.O_RDWR, 0)
 	if err != nil {
 		return nil, err
@@ -94,6 +122,12 @@ func (h *HostFS) Create(name string) (File, error) {
 	path, err := h.resolve(name)
 	if err != nil {
 		return nil, err
+	}
+
+	if h.log != nil {
+		h.log.Info("create",
+			slog.String("name", name),
+			slog.String("path", path))
 	}
 
 	if err = os.MkdirAll(filepath.Dir(path), 0755); err != nil {
@@ -120,6 +154,12 @@ func (h *HostFS) ReadDir(name string) ([]fs.DirEntry, error) {
 		return nil, err
 	}
 
+	if h.log != nil {
+		h.log.Info("readdir",
+			slog.String("name", name),
+			slog.String("path", path))
+	}
+
 	return os.ReadDir(path)
 }
 
@@ -138,6 +178,12 @@ func (h *HostFS) Rename(oldName, newName string) error {
 		return err2
 	}
 
+	if h.log != nil {
+		h.log.Info("rename",
+			slog.String("old", oldPath),
+			slog.String("new", newPath))
+	}
+
 	return os.Rename(oldPath, newPath)
 }
 
@@ -151,6 +197,12 @@ func (h *HostFS) Stat(name string) (fs.FileInfo, error) {
 		return nil, err
 	}
 
+	if h.log != nil {
+		h.log.Info("stat",
+			slog.String("name", name),
+			slog.String("path", path))
+	}
+
 	return os.Stat(path)
 }
 
@@ -162,6 +214,12 @@ func (h *HostFS) Remove(name string) error {
 	path, err := h.resolve(name)
 	if err != nil {
 		return err
+	}
+
+	if h.log != nil {
+		h.log.Info("remove",
+			slog.String("name", name),
+			slog.String("path", path))
 	}
 
 	return os.Remove(path)

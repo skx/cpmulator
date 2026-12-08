@@ -199,14 +199,14 @@ func BdosSysCallFileClose(cpm *CPM) error {
 	key := fcbPtr.GetCacheKey()
 
 	// Get the file handle from our cache.
-	obj, ok := cpm.files[key]
+	obj, ok := cpm.fileHandles[key]
 	if !ok {
 		setResult(cpm, 0xFF)
 		return nil
 	}
 
 	// Remove it from the cache.
-	delete(cpm.files, key)
+	delete(cpm.fileHandles, key)
 
 	// Handle SUBMIT file truncation.
 	if strings.HasSuffix(strings.ToUpper(obj.name), "$$$.SUB") {
@@ -323,7 +323,7 @@ func BdosSysCallDeleteFile(cpm *CPM) error {
 		cacheKey := matchFCB.GetCacheKey()
 
 		// Close and remove any cached handle.
-		if obj, ok := cpm.files[cacheKey]; ok {
+		if obj, ok := cpm.fileHandles[cacheKey]; ok {
 			if obj.handle != nil {
 				if err := obj.handle.Close(); err != nil {
 					cpm.log = cpm.log.With(
@@ -331,7 +331,7 @@ func BdosSysCallDeleteFile(cpm *CPM) error {
 					)
 				}
 			}
-			delete(cpm.files, cacheKey)
+			delete(cpm.fileHandles, cacheKey)
 		}
 
 		// Remove the file through the VFS.
@@ -411,7 +411,7 @@ func BdosSysCallFileOpen(cpm *CPM) error {
 
 	// Cache the open file.
 	key := fcbPtr.GetCacheKey()
-	cpm.files[key] = FileCache{
+	cpm.fileHandles[key] = FileCache{
 		name:   fileName,
 		handle: file,
 	}
@@ -644,7 +644,7 @@ func BdosSysCallMakeFile(cpm *CPM) error {
 
 	// Close an existing cached handle, if present.
 	cacheKey := fcbPtr.GetCacheKey()
-	if obj, ok := cpm.files[cacheKey]; ok {
+	if obj, ok := cpm.fileHandles[cacheKey]; ok {
 		if obj.handle != nil {
 			if err = obj.handle.Close(); err != nil {
 				cpm.log = cpm.log.With(
@@ -652,7 +652,7 @@ func BdosSysCallMakeFile(cpm *CPM) error {
 				)
 			}
 		}
-		delete(cpm.files, cacheKey)
+		delete(cpm.fileHandles, cacheKey)
 	}
 
 	// Create the file. The VFS backend is responsible for creating
@@ -692,7 +692,7 @@ func BdosSysCallMakeFile(cpm *CPM) error {
 	fcbPtr.S2 = 0
 
 	// Save the file handle.
-	cpm.files[cacheKey] = FileCache{
+	cpm.fileHandles[cacheKey] = FileCache{
 		name:   fileName,
 		handle: file,
 	}
@@ -755,7 +755,7 @@ func BdosSysCallRead(cpm *CPM) error {
 	)
 
 	// Get the file handle in our cache.
-	obj, ok := cpm.files[fcbPtr.GetCacheKey()]
+	obj, ok := cpm.fileHandles[fcbPtr.GetCacheKey()]
 	if !ok {
 		setResult(cpm, 0xFF)
 		return nil
@@ -872,7 +872,7 @@ func BdosSysCallReadRand(cpm *CPM) error {
 	data := cpm.Memory.GetRange(ptr, fcb.SIZE)
 	fcbPtr := fcb.FromBytes(data)
 
-	obj, ok := cpm.files[fcbPtr.GetCacheKey()]
+	obj, ok := cpm.fileHandles[fcbPtr.GetCacheKey()]
 	if !ok {
 		setResult(cpm, 0xFF)
 		return nil
@@ -1054,9 +1054,9 @@ func BdosSysCallRenameFile(cpm *CPM) error {
 
 	// Update any cached file handle associated with the source.
 	cacheKey := fcbPtr.GetCacheKey()
-	if obj, ok := cpm.files[cacheKey]; ok {
+	if obj, ok := cpm.fileHandles[cacheKey]; ok {
 		obj.name = dstName
-		cpm.files[cacheKey] = obj
+		cpm.fileHandles[cacheKey] = obj
 	}
 
 	setResult(cpm, 0x00)
@@ -1076,7 +1076,7 @@ func BdosSysCallWrite(cpm *CPM) error {
 		return nil
 	}
 
-	obj, ok := cpm.files[fcbPtr.GetCacheKey()]
+	obj, ok := cpm.fileHandles[fcbPtr.GetCacheKey()]
 	if !ok {
 		setResult(cpm, 0xFF)
 		return nil
@@ -1143,7 +1143,7 @@ func BdosSysCallWriteRand(cpm *CPM) error {
 		return nil
 	}
 
-	obj, ok := cpm.files[fcbPtr.GetCacheKey()]
+	obj, ok := cpm.fileHandles[fcbPtr.GetCacheKey()]
 	if !ok {
 		setResult(cpm, 0xFF)
 		return nil

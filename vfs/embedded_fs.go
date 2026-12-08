@@ -3,6 +3,7 @@ package vfs
 import (
 	"bytes"
 	"io/fs"
+	"log/slog"
 )
 
 // EmbeddedFS is a filesystem implementation which wraps around an
@@ -15,12 +16,21 @@ import (
 type EmbeddedFS struct {
 	// filesystem is our embedded filesystem.
 	filesystem fs.FS
+
+	// log is our log handle
+	log *slog.Logger
 }
 
 // NewEmbeddedFS creates a new instance of this object,
 // wrapping the given filesystem.
 func NewEmbeddedFS(filesystem fs.FS) *EmbeddedFS {
 	return &EmbeddedFS{filesystem: filesystem}
+}
+
+// SetLog ensures we can log our operations
+func (e *EmbeddedFS) SetLog(l *slog.Logger) {
+	e.log = l.With(slog.Group("vfs",
+		slog.String("instance", "embeddedfs")))
 }
 
 // Open opens a file from within the filesystem

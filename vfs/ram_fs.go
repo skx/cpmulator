@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"log/slog"
 	"path"
 	"sort"
 	"sync"
@@ -30,6 +31,9 @@ var (
 type RAMFS struct {
 	mu    sync.RWMutex
 	files map[string]*ramFile
+
+	// log is our log handle
+	log *slog.Logger
 }
 
 // ramFile stores the state of a single file.
@@ -54,6 +58,12 @@ func NewRAMFS() *RAMFS {
 	return &RAMFS{
 		files: make(map[string]*ramFile),
 	}
+}
+
+// SetLog ensures we can log our operations
+func (m *RAMFS) SetLog(l *slog.Logger) {
+	m.log = l.With(slog.Group("vfs",
+		slog.String("instance", "ramfs")))
 }
 
 // cleanName cleans up the name.

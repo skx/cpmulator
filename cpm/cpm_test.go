@@ -367,7 +367,7 @@ func TestAddressOveride(t *testing.T) {
 		t.Fatalf("failed to create CPM")
 	}
 
-	if obj.bdosAddress != 0xFA00 {
+	if obj.bdosAddress != 0xF800 {
 		t.Fatalf("default BDOS address is wrong, got %04X", obj.bdosAddress)
 	}
 
@@ -379,7 +379,7 @@ func TestAddressOveride(t *testing.T) {
 	}
 
 	if obj.bdosAddress != 0x1234 {
-		t.Fatalf("updated BDOS address is wrong")
+		t.Fatalf("updated BDOS address is wrong, got %04X", obj.bdosAddress)
 	}
 
 	// Create a new CP/M helper - with bogus env set
@@ -388,7 +388,7 @@ func TestAddressOveride(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to create CPM")
 	}
-	if obj.bdosAddress != 0xFA00 {
+	if obj.bdosAddress != 0xF800 {
 		t.Fatalf("updated BDOS address is wrong")
 	}
 

@@ -282,6 +282,9 @@ func main() {
 				return
 			}
 
+			// Pass on our logger
+			tmp.SetLog(log)
+
 		} else {
 
 			// Otherwise we're using "."
@@ -291,6 +294,9 @@ func main() {
 				fmt.Printf("failed to create host filesystem for path '.'\n")
 				return
 			}
+
+			// Pass on our logger
+			tmp.SetLog(log)
 		}
 
 		// But an explicitly configured path overrides both
@@ -301,6 +307,9 @@ func main() {
 				fmt.Printf("failed to create host filesystem for %s pointing to %s: %s\n", d, *path, err)
 				return
 			}
+
+			// Pass on our logger
+			tmp.SetLog(log)
 		}
 
 		// Merge in the static-directories, if that's not disabled
@@ -313,8 +322,15 @@ func main() {
 				return
 			}
 
+			// Create an embedded filesystem, and pass on the logger.
+			tmpFS := vfs.NewEmbeddedFS(tmpStatic)
+			tmpFS.SetLog(log)
+
 			// Mount the embedded parth beneath the directory, as a read-only layer.
-			tmp = vfs.NewOverlayFS(tmp, vfs.NewEmbeddedFS(tmpStatic))
+			tmp = vfs.NewOverlayFS(tmp, tmpFS)
+
+			// Pass on our logger
+			tmp.SetLog(log)
 		}
 
 		// Now mount the file system for the given directory
@@ -434,6 +450,8 @@ func main() {
 	// just jump back to the entry-point for that.
 	//
 	for {
+
+		log.Info("reloadiing CCP")
 
 		// Load the CCP binary - resetting RAM in the process.
 		err := obj.LoadCCP()
