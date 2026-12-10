@@ -866,7 +866,7 @@ func (cpm *CPM) LoadCCP() error {
 	}
 
 	// Load it into memory
-	cpm.Memory.SetRange(helper.Start, helper.Bytes...)
+	cpm.Memory.SetRange(ccp.CCPStart, helper.Bytes...)
 
 	// DMA area / CLI Args are going to be unset.
 	cpm.Memory.FillRange(DefaultDMAAddress, 32, 0x00)
@@ -880,7 +880,7 @@ func (cpm *CPM) LoadCCP() error {
 	cpm.Memory.FillRange(0x006C+1, 11, ' ')
 
 	// Ensure our starting point is what we expect
-	cpm.start = helper.Start
+	cpm.start = ccp.CCPStart
 
 	// patch low-memory so that BIOS/BDOS calls can be trapped
 	// and invoke our CP/M handlers, via our "Out" function.

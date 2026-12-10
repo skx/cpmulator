@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 
+	"github.com/skx/cpmulator/ccp"
 	"github.com/skx/cpmulator/cpm"
 	"github.com/skx/cpmulator/static"
 	cpmver "github.com/skx/cpmulator/version"
@@ -65,7 +66,7 @@ func main() {
 	defer obj.IOTearDown()
 
 	// Show the startup banner.
-	Print(obj, fmt.Sprintf("\ncpmulator %s\r\nConsole input:%s Console output:%s BIOS:0x%04X BDOS:0x%04X CCP:%s\r\n", cpmver.GetVersionString(), obj.GetInputDriver().GetName(), obj.GetOutputDriver().GetName(), obj.GetBIOSAddress(), obj.GetBDOSAddress(), obj.GetCCPName()))
+	Print(obj, fmt.Sprintf("\ncpmulator %s\r\nConsole input:%s Console output:%s CCP:0x%04X BDOS:0x%04X BIOS:0x%04X\r\n", cpmver.GetVersionString(), obj.GetInputDriver().GetName(), obj.GetOutputDriver().GetName(), ccp.CCPStart, obj.GetBDOSAddress(), obj.GetBIOSAddress()))
 	Print(obj, fmt.Sprintf("\r\nThis interactive console is serving embedded binaries.\r\n\r\nPerhaps you should enter 'G:LIHOUSE'\r\n"))
 
 	// Run the CCP repeatedly.

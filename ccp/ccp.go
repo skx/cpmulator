@@ -26,11 +26,6 @@ type Flavour struct {
 
 	// Bytes contains the raw binary content.
 	Bytes []uint8
-
-	// Start specifies the memory-address, within RAM, to which the raw bytes should be loaded and to which control should be passed.
-	//
-	// (i.e. This must match the ORG specified in the CCP source code.)
-	Start uint16
 }
 
 var (
@@ -42,7 +37,10 @@ var (
 )
 
 const (
-	// CCPStart is the ORG of the compiled CCP
+	// CCPStart specifies the memory-address, within RAM, to which the raw bytes should be loaded
+	// and to which control should be passed.
+	//
+	// (i.e. This must match the ORG specified in the CCP source code.)
 	CCPStart uint16 = 0xEC00
 )
 
@@ -55,7 +53,6 @@ func init() {
 	ccps = append(ccps, Flavour{
 		Name:        "ccp",
 		Description: "CP/M v2.2skx",
-		Start:       CCPStart,
 		Bytes:       ccp,
 	})
 
@@ -64,7 +61,6 @@ func init() {
 	ccps = append(ccps, Flavour{
 		Name:        "ccpz",
 		Description: "CCPZ v4.1skx",
-		Start:       CCPStart,
 		Bytes:       ccpz,
 	})
 }
@@ -83,7 +79,7 @@ func Get(name string) (Flavour, error) {
 
 	for _, ent := range ccps {
 
-		// When changing at runtime, via "CCP.COM", we will have had
+		// When changing at runtime, via "!CCP.COM", we will have had
 		// the name upper-cased by the CCP so we need to downcase here.
 		if strings.ToLower(name) == ent.Name {
 			return ent, nil

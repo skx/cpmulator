@@ -107,7 +107,7 @@ func main() {
 	if *listCcps {
 		x := cpmccp.GetAll()
 		for _, x := range x {
-			fmt.Printf("%5s %-10s %04X bytes, entry-point %04X\r\n", x.Name, x.Description, len(x.Bytes), x.Start)
+			fmt.Printf("%5s %-10s 0x%04X bytes, entry-point 0x%04X\r\n", x.Name, x.Description, len(x.Bytes), cpmccp.CCPStart)
 		}
 		return
 	}
@@ -426,7 +426,7 @@ func main() {
 	}
 
 	// Show a startup-banner.
-	fmt.Printf("\ncpmulator %s\r\nConsole input:%s Console output:%s BIOS:0x%04X BDOS:0x%04X CCP:%s\r\n", cpmver.GetVersionString(), obj.GetInputDriver().GetName(), obj.GetOutputDriver().GetName(), obj.GetBIOSAddress(), obj.GetBDOSAddress(), obj.GetCCPName())
+	fmt.Printf("\ncpmulator %s\r\nConsole input:%s Console output:%s CCP:0x%04X BDOS:0x%04X BIOS:0x%04X\r\n", cpmver.GetVersionString(), obj.GetInputDriver().GetName(), obj.GetOutputDriver().GetName(), cpmccp.CCPStart, obj.GetBDOSAddress(), obj.GetBIOSAddress())
 
 	//
 	// If we've got some extra text to stuff into the input

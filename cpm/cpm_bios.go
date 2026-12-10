@@ -372,7 +372,7 @@ func BiosSysCallReserved1(cpm *CPM) error {
 		cpm.ccp = str
 
 		if old != str {
-			cpm.output.WriteString(fmt.Sprintf("CCP changed to %s [%s] Size:0x%04X Entry-Point:0x%04X\r\n", str, entry.Description, len(entry.Bytes), entry.Start))
+			cpm.output.WriteString(fmt.Sprintf("CCP changed to %s [%s] Size:0x%04X Entry-Point:0x%04X\r\n", str, entry.Description, len(entry.Bytes), ccp.CCPStart))
 		}
 		return nil
 
