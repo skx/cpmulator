@@ -67,13 +67,13 @@ func (m *RAMFS) SetLog(l *slog.Logger) {
 }
 
 // cleanName cleans up the name.
-func cleanName(name string) string {
+func (m *RAMFS) cleanName(name string) string {
 	return path.Clean("/" + name)
 }
 
 // Open opens an existing file.
 func (m *RAMFS) Open(name string) (File, error) {
-	name = cleanName(name)
+	name = m.cleanName(name)
 
 	m.mu.RLock()
 	f, ok := m.files[name]
@@ -88,7 +88,7 @@ func (m *RAMFS) Open(name string) (File, error) {
 
 // Create creates a new file or truncates an existing one.
 func (m *RAMFS) Create(name string) (File, error) {
-	name = cleanName(name)
+	name = m.cleanName(name)
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -113,7 +113,7 @@ func (m *RAMFS) Create(name string) (File, error) {
 // ReadDir lists all files. Directories are not supported so we
 // don't have to deal with those.
 func (m *RAMFS) ReadDir(name string) ([]fs.DirEntry, error) {
-	name = cleanName(name)
+	name = m.cleanName(name)
 
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -143,8 +143,8 @@ func (m *RAMFS) ReadDir(name string) ([]fs.DirEntry, error) {
 
 // Rename renames a file.
 func (m *RAMFS) Rename(oldName, newName string) error {
-	oldName = cleanName(oldName)
-	newName = cleanName(newName)
+	oldName = m.cleanName(oldName)
+	newName = m.cleanName(newName)
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -170,7 +170,7 @@ func (m *RAMFS) Rename(oldName, newName string) error {
 
 // Stat returns file information.
 func (m *RAMFS) Stat(name string) (fs.FileInfo, error) {
-	name = cleanName(name)
+	name = m.cleanName(name)
 
 	m.mu.RLock()
 	f, ok := m.files[name]
@@ -192,7 +192,7 @@ func (m *RAMFS) Stat(name string) (fs.FileInfo, error) {
 
 // Remove deletes a file.
 func (m *RAMFS) Remove(name string) error {
-	name = cleanName(name)
+	name = m.cleanName(name)
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
