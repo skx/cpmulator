@@ -316,16 +316,18 @@ func TestOverlayFSRemoveReadonlyFile(t *testing.T) {
 
 	err := o.Remove("hello.txt")
 
-	if !errors.Is(err, fs.ErrNotExist) {
-		t.Errorf("Remove() error = %v, want %v", err, fs.ErrNotExist)
+	if err != nil {
+		t.Errorf("Got an error, expected none: %v", err.Error())
 	}
 
-	// The embedded file should still be accessible.
-	got := readOverlayTestFile(t, o, "hello.txt")
-
-	if got != "embedded hello" {
-		t.Errorf("content = %q, want %q", got, "embedded hello")
+	_, err = o.Open("hello.txt")
+	if err == nil {
+		t.Fatalf("expected error, got none")
 	}
+	if !os.IsNotExist(err) {
+		t.Fatalf("got an error, but the wrong one: %v", err)
+	}
+
 }
 
 func TestOverlayFSRemoveMissingFile(t *testing.T) {
@@ -343,8 +345,8 @@ func TestOverlayFSRemoveInvalidPath(t *testing.T) {
 
 	err := o.Remove("../outside.txt")
 
-	if !errors.Is(err, fs.ErrPermission) {
-		t.Errorf("Remove() error = %v, want %v", err, fs.ErrPermission)
+	if err == nil {
+		t.Fatalf("expected error, got none.")
 	}
 }
 

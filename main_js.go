@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 
 	"github.com/skx/cpmulator/ccp"
 	"github.com/skx/cpmulator/cpm"
@@ -24,6 +25,10 @@ func Print(obj *cpm.CPM, s string) {
 
 func main() {
 
+	logger := NewBrowserLogger()
+
+	slog.SetDefault(logger)
+
 	// create a holder for our virtual filesystems
 	v := vfs.New()
 
@@ -40,9 +45,14 @@ func main() {
 
 		// Pair that with a modifyable RAM-backed filesystem
 		ram := vfs.NewRAMFS()
+		ram.SetLog(logger)
+
+		// Now create a union of the two.
+		o := vfs.NewOverlayFS(ram, vfs.NewEmbeddedFS(static))
+		o.SetLog(logger)
 
 		// Now mount it in the appropriate directory.
-		v.Mount(byte(d[0]), vfs.NewOverlayFS(ram, vfs.NewEmbeddedFS(static)))
+		v.Mount(byte(d[0]), o)
 	}
 
 	// Create a new emulator object.
