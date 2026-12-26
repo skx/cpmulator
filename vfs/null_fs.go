@@ -32,30 +32,67 @@ func (n *NullFS) SetLog(l *slog.Logger) {
 
 // Open should open a file from within the filesystem.
 func (n *NullFS) Open(name string) (File, error) {
+
+	if n.log != nil {
+		n.log.Info("Open",
+			slog.String("name", name))
+	}
+
 	return nil, ErrNull
 }
 
 // Create should create a file.
 func (n *NullFS) Create(name string) (File, error) {
+
+	if n.log != nil {
+		n.log.Info("Create",
+			slog.String("name", name))
+	}
+
 	return nil, ErrNull
 }
 
 // ReadDir should returns details of the files within our filesystem.
 func (n *NullFS) ReadDir(name string) ([]fs.DirEntry, error) {
+
+	if n.log != nil {
+		n.log.Info("ReadDir",
+			slog.String("name", name))
+	}
+
 	return nil, ErrNull
 }
 
 // Rename should rename a file.
 func (n *NullFS) Rename(oldName, newName string) error {
+
+	if n.log != nil {
+		n.log.Info("Rename",
+			slog.String("old", oldName),
+			slog.String("new", newName))
+	}
+
 	return ErrNull
 }
 
 // Stat returns details of the given file.
 func (n *NullFS) Stat(name string) (fs.FileInfo, error) {
+
+	if n.log != nil {
+		n.log.Info("State",
+			slog.String("name", name))
+	}
+
 	return nil, ErrNull
 }
 
 // Remove should delete the given file.
 func (n *NullFS) Remove(name string) error {
+
+	if n.log != nil {
+		n.log.Info("Remove",
+			slog.String("name", name))
+	}
+
 	return ErrNull
 }
