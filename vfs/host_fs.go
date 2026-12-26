@@ -103,7 +103,7 @@ func (h *HostFS) Open(name string) (File, error) {
 	}
 
 	if h.log != nil {
-		h.log.Info("open",
+		h.log.Info("Open",
 			slog.String("name", name),
 			slog.String("path", path))
 	}
@@ -127,7 +127,7 @@ func (h *HostFS) Create(name string) (File, error) {
 	}
 
 	if h.log != nil {
-		h.log.Info("create",
+		h.log.Info("Create",
 			slog.String("name", name),
 			slog.String("path", path))
 	}
@@ -157,7 +157,7 @@ func (h *HostFS) ReadDir(name string) ([]fs.DirEntry, error) {
 	}
 
 	if h.log != nil {
-		h.log.Info("readdir",
+		h.log.Info("ReadDir",
 			slog.String("name", name),
 			slog.String("path", path))
 	}
@@ -181,7 +181,7 @@ func (h *HostFS) Rename(oldName, newName string) error {
 	}
 
 	if h.log != nil {
-		h.log.Info("rename",
+		h.log.Info("Rename",
 			slog.String("old", oldPath),
 			slog.String("new", newPath))
 	}
@@ -200,7 +200,7 @@ func (h *HostFS) Stat(name string) (fs.FileInfo, error) {
 	}
 
 	if h.log != nil {
-		h.log.Info("stat",
+		h.log.Info("Stat",
 			slog.String("name", name),
 			slog.String("path", path))
 	}
@@ -219,7 +219,7 @@ func (h *HostFS) Remove(name string) error {
 	}
 
 	if h.log != nil {
-		h.log.Info("remove",
+		h.log.Info("Remove",
 			slog.String("name", name),
 			slog.String("path", path))
 	}
