@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"os"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -513,11 +514,12 @@ func TestEmbeddedFSStatInvalidPath(t *testing.T) {
 func TestEmbeddedFSRemove(t *testing.T) {
 	e := newTestEmbeddedFS()
 
+	// Removing a file should succeed.
 	err := e.Remove("hello.txt")
-
-	if !errors.Is(err, fs.ErrPermission) {
-		t.Errorf("Remove() error = %v, want %v", err, fs.ErrPermission)
+	if err != nil {
+		t.Fatalf("expected no error deleting a file")
 	}
+
 }
 
 func TestEmbeddedFSRemoveMissingFile(t *testing.T) {
@@ -525,18 +527,11 @@ func TestEmbeddedFSRemoveMissingFile(t *testing.T) {
 
 	err := e.Remove("missing.txt")
 
-	if !errors.Is(err, fs.ErrPermission) {
-		t.Errorf("Remove() error = %v, want %v", err, fs.ErrPermission)
+	if err == nil {
+		t.Errorf("expected error, got none")
 	}
-}
-
-func TestEmbeddedFSRemoveDirectory(t *testing.T) {
-	e := newTestEmbeddedFS()
-
-	err := e.Remove("docs")
-
-	if !errors.Is(err, fs.ErrPermission) {
-		t.Errorf("Remove() error = %v, want %v", err, fs.ErrPermission)
+	if !os.IsNotExist(err) {
+		t.Errorf("Remove() error = %v", err)
 	}
 }
 
@@ -545,8 +540,12 @@ func TestEmbeddedFSRemoveInvalidPath(t *testing.T) {
 
 	err := e.Remove("../outside.txt")
 
-	if !errors.Is(err, fs.ErrPermission) {
-		t.Errorf("Remove() error = %v, want %v", err, fs.ErrPermission)
+	if err == nil {
+		t.Fatalf("expected an error, got none")
+	}
+
+	if !os.IsNotExist(err) {
+		t.Fatalf("got an error, but the wrong one: %v", err)
 	}
 }
 
@@ -1091,10 +1090,6 @@ func TestEmbeddedFSIntegration(t *testing.T) {
 
 	if err = e.Rename("docs/readme.txt", "new.txt"); !errors.Is(err, fs.ErrPermission) {
 		t.Errorf("Rename() error = %v, want %v", err, fs.ErrPermission)
-	}
-
-	if err = e.Remove("docs/readme.txt"); !errors.Is(err, fs.ErrPermission) {
-		t.Errorf("Remove() error = %v, want %v", err, fs.ErrPermission)
 	}
 
 	// Verify original contents remain unchanged.

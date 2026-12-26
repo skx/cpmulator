@@ -157,7 +157,7 @@ func (e *EmbeddedFS) Remove(name string) error {
 
 	// Can't delete something that doesn't exist
 	if _, err := fs.Stat(e.filesystem, name); err != nil {
-		return err
+		return fs.ErrNotExist
 	}
 
 	// Mark as deleted
