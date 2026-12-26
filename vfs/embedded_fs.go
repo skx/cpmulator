@@ -46,6 +46,11 @@ func (e *EmbeddedFS) SetLog(l *slog.Logger) {
 // Open opens a file from within the filesystem
 func (e *EmbeddedFS) Open(name string) (File, error) {
 
+	if e.log != nil {
+		e.log.Info("Open",
+			slog.String("name", name))
+	}
+
 	// Can't open a deleted file.
 	deleted := e.deleted[name]
 	if deleted {
@@ -71,12 +76,24 @@ func (e *EmbeddedFS) Open(name string) (File, error) {
 // Create should create a file, but since this filesystem is
 // read-only that is not permitted.
 func (e *EmbeddedFS) Create(name string) (File, error) {
+
+	if e.log != nil {
+		e.log.Info("Create",
+			slog.String("name", name))
+	}
+
 	return nil, fs.ErrPermission
 }
 
 // ReadDir returns details of the files within our filesystem,
 // taking care to remove any deleted files.
 func (e *EmbeddedFS) ReadDir(name string) ([]fs.DirEntry, error) {
+
+	if e.log != nil {
+		e.log.Info("ReadDir",
+			slog.String("name", name))
+	}
+
 	entries, err := fs.ReadDir(e.filesystem, name)
 	if err != nil {
 		return nil, err
@@ -106,11 +123,22 @@ func (e *EmbeddedFS) ReadDir(name string) ([]fs.DirEntry, error) {
 // Rename should rename a file, but since this filesystem is read-only
 // that is not permitted.
 func (e *EmbeddedFS) Rename(oldName, newName string) error {
+	if e.log != nil {
+		e.log.Info("Rename",
+			slog.String("old", oldName),
+			slog.String("new", newName))
+	}
+
 	return fs.ErrPermission
 }
 
 // Stat returns details of the given file.
 func (e *EmbeddedFS) Stat(name string) (fs.FileInfo, error) {
+
+	if e.log != nil {
+		e.log.Info("Stat",
+			slog.String("name", name))
+	}
 
 	// Can't stat a deleted file.
 	deleted := e.deleted[name]
