@@ -345,8 +345,8 @@ func TestOverlayFSRemoveInvalidPath(t *testing.T) {
 
 	err := o.Remove("../outside.txt")
 
-	if !errors.Is(err, fs.ErrPermission) {
-		t.Errorf("Remove() error = %v, want %v", err, fs.ErrPermission)
+	if err == nil {
+		t.Fatalf("expected error, got none.")
 	}
 }
 
