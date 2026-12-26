@@ -24,7 +24,7 @@ func NewBrowserLogger() *slog.Logger {
 	writer := &ConsoleWriter{}
 
 	handler := slog.NewTextHandler(writer, &slog.HandlerOptions{
-		Level: slog.LevelDebug,
+		Level: slog.LevelWarn,
 	})
 
 	return slog.New(handler)
