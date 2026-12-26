@@ -14,6 +14,13 @@ import (
 // opened and read, but they cannot be written to, renamed,
 // or deleted.
 type EmbeddedFS struct {
+
+	// deleted tracks files which have been "deleted".
+	//
+	// As files are static/embedded they cannot actually be removed, but
+	// we can hide them, after the fact.
+	deleted map[string]bool
+
 	// filesystem is our embedded filesystem.
 	filesystem fs.FS
 
@@ -24,7 +31,10 @@ type EmbeddedFS struct {
 // NewEmbeddedFS creates a new instance of this object,
 // wrapping the given filesystem.
 func NewEmbeddedFS(filesystem fs.FS) *EmbeddedFS {
-	return &EmbeddedFS{filesystem: filesystem}
+	return &EmbeddedFS{
+		deleted:    make(map[string]bool),
+		filesystem: filesystem,
+	}
 }
 
 // SetLog ensures we can log our operations
@@ -35,6 +45,12 @@ func (e *EmbeddedFS) SetLog(l *slog.Logger) {
 
 // Open opens a file from within the filesystem
 func (e *EmbeddedFS) Open(name string) (File, error) {
+
+	// Can't open a deleted file.
+	deleted := e.deleted[name]
+	if deleted {
+		return nil, fs.ErrNotExist
+	}
 
 	data, err := fs.ReadFile(e.filesystem, name)
 	if err != nil {
@@ -58,9 +74,33 @@ func (e *EmbeddedFS) Create(name string) (File, error) {
 	return nil, fs.ErrPermission
 }
 
-// ReadDir returns details of the files within our filesystem.
+// ReadDir returns details of the files within our filesystem,
+// taking care to remove any deleted files.
 func (e *EmbeddedFS) ReadDir(name string) ([]fs.DirEntry, error) {
-	return fs.ReadDir(e.filesystem, name)
+	entries, err := fs.ReadDir(e.filesystem, name)
+	if err != nil {
+		return nil, err
+	}
+
+	filtered := make([]fs.DirEntry, 0, len(entries))
+
+	for _, entry := range entries {
+		filename := entry.Name()
+
+		fullName := filename
+		if name != "." {
+			fullName = name + "/" + filename
+		}
+
+		// Skip the deleted entry.
+		if e.deleted[fullName] {
+			continue
+		}
+
+		filtered = append(filtered, entry)
+	}
+
+	return filtered, nil
 }
 
 // Rename should rename a file, but since this filesystem is read-only
@@ -71,13 +111,30 @@ func (e *EmbeddedFS) Rename(oldName, newName string) error {
 
 // Stat returns details of the given file.
 func (e *EmbeddedFS) Stat(name string) (fs.FileInfo, error) {
+
+	// Can't stat a deleted file.
+	deleted := e.deleted[name]
+	if deleted {
+		return nil, fs.ErrNotExist
+	}
+
 	return fs.Stat(e.filesystem, name)
 }
 
-// Remove should delete the given file, but as we're read-only
-// that is not permitted.
+// Remove should delete the given file.  We host embedded files
+// within our binary which are setup at build-time, so we cannot
+// actually delete them, but we fake it by tracking files in an
+// internal "deleted" map.  These are later filtered out.
 func (e *EmbeddedFS) Remove(name string) error {
-	return fs.ErrPermission
+
+	// Can't delete something that doesn't exist
+	if _, err := fs.Stat(e.filesystem, name); err != nil {
+		return err
+	}
+
+	// Mark as deleted
+	e.deleted[name] = true
+	return nil
 }
 
 // embeddedFile implements the File interface for a filesystem entry.
