@@ -3,7 +3,6 @@ package vfs
 import (
 	"io/fs"
 	"log/slog"
-	"os"
 	"slices"
 	"strings"
 )
@@ -82,8 +81,8 @@ func (o *OverlayFS) Remove(name string) error {
 	// Try to remove from the writable layer
 	err := o.writable.Remove(name)
 
-	// Error?  About a missing file?  Remove from the read-only layer
-	if err != nil && os.IsNotExist(err) {
+	// Error?  Try the other layer.
+	if err != nil {
 		return o.readonly.Remove(name)
 	}
 
