@@ -11,6 +11,8 @@ import (
 // HostFS implements the FS interface which delegates operations
 // to the host filesystem.
 type HostFS struct {
+	// root points to the location upon the host upon which
+	// all operations are beneath.
 	root string
 
 	// logging handle might be null
@@ -187,7 +189,7 @@ func (h *HostFS) Rename(oldName, newName string) error {
 	return os.Rename(oldPath, newPath)
 }
 
-// Stat returns details
+// Stat returns details about the given file.
 func (h *HostFS) Stat(name string) (fs.FileInfo, error) {
 
 	name = h.matchCase(name)
@@ -206,7 +208,7 @@ func (h *HostFS) Stat(name string) (fs.FileInfo, error) {
 	return os.Stat(path)
 }
 
-// Remove deletes a file
+// Remove deletes the given file.
 func (h *HostFS) Remove(name string) error {
 
 	name = h.matchCase(name)

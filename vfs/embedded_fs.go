@@ -123,6 +123,7 @@ func (e *EmbeddedFS) ReadDir(name string) ([]fs.DirEntry, error) {
 // Rename should rename a file, but since this filesystem is read-only
 // that is not permitted.
 func (e *EmbeddedFS) Rename(oldName, newName string) error {
+
 	if e.log != nil {
 		e.log.Info("Rename",
 			slog.String("old", oldName),
