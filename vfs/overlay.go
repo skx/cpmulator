@@ -3,6 +3,7 @@ package vfs
 import (
 	"io/fs"
 	"log/slog"
+	"os"
 	"slices"
 	"strings"
 )
@@ -46,6 +47,12 @@ func (o *OverlayFS) SetLog(l *slog.Logger) {
 
 // Open allows opening a file.
 func (o *OverlayFS) Open(name string) (File, error) {
+
+	if o.log != nil {
+		o.log.Info("Open",
+			slog.String("name", name))
+	}
+
 	file, err := o.writable.Open(name)
 	if err == nil {
 		return file, nil
@@ -56,22 +63,52 @@ func (o *OverlayFS) Open(name string) (File, error) {
 
 // Create creates on the writable layer.
 func (o *OverlayFS) Create(name string) (File, error) {
+	if o.log != nil {
+		o.log.Info("Create",
+			slog.String("name", name))
+	}
+
 	return o.writable.Create(name)
 }
 
 // Remove removes only on the writable layer.
 func (o *OverlayFS) Remove(name string) error {
-	return o.writable.Remove(name)
+
+	if o.log != nil {
+		o.log.Info("Remove",
+			slog.String("name", name))
+	}
+
+	// Try to remove from the writable layer
+	err := o.writable.Remove(name)
+
+	// Error?  About a missing file?  Remove from the read-only layer
+	if err != nil && os.IsNotExist(err) {
+		return o.readonly.Remove(name)
+	}
+
+	return err
 }
 
 // Rename should rename a file.
 func (o *OverlayFS) Rename(oldName, newName string) error {
+	if o.log != nil {
+		o.log.Info("Rename",
+			slog.String("old", oldName),
+			slog.String("new", newName))
+	}
 	return o.writable.Rename(oldName, newName)
 }
 
 // Stat returns the size of the writeable filesystem first, then falls
 // back to the read-only version.
 func (o *OverlayFS) Stat(name string) (fs.FileInfo, error) {
+
+	if o.log != nil {
+		o.log.Info("Stat",
+			slog.String("name", name))
+	}
+
 	info, err := o.writable.Stat(name)
 	if err == nil {
 		return info, nil
@@ -82,6 +119,12 @@ func (o *OverlayFS) Stat(name string) (fs.FileInfo, error) {
 
 // ReadDir merges the contents of the two layers.
 func (o *OverlayFS) ReadDir(name string) ([]fs.DirEntry, error) {
+
+	if o.log != nil {
+		o.log.Info("ReadDir",
+			slog.String("name", name))
+	}
+
 	host, hostErr := o.writable.ReadDir(name)
 	embedded, embeddedErr := o.readonly.ReadDir(name)
 
