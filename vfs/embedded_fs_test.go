@@ -891,7 +891,7 @@ func TestEmbeddedFileCloseMultipleTimes(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if err := f.Close(); err != nil {
 			t.Errorf("Close() iteration %d error = %v", i, err)
 		}

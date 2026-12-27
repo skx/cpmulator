@@ -370,7 +370,7 @@ func (i ramFileInfo) ModTime() time.Time { return i.modTime }
 // it never is.
 func (i ramFileInfo) IsDir() bool { return false }
 
-func (i ramFileInfo) Sys() interface{} { return nil }
+func (i ramFileInfo) Sys() any { return nil }
 
 // memDirEntry implements fs.DirEntry.
 type memDirEntry struct {
