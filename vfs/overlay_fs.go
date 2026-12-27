@@ -143,9 +143,11 @@ func (o *OverlayFS) ReadDir(name string) ([]fs.DirEntry, error) {
 		entries[strings.ToUpper(entry.Name())] = entry
 	}
 
+	names := []string{}
 	result := make([]fs.DirEntry, 0, len(entries))
 	for _, entry := range entries {
 		result = append(result, entry)
+		names = append(names, entry.Name())
 	}
 
 	slices.SortFunc(result, func(a, b fs.DirEntry) int {
@@ -154,6 +156,13 @@ func (o *OverlayFS) ReadDir(name string) ([]fs.DirEntry, error) {
 			strings.ToUpper(b.Name()),
 		)
 	})
+
+	if o.log != nil {
+		o.log.Info("ReadDir",
+			slog.String("name", name),
+			slog.Any("result", names),
+		)
+	}
 
 	return result, nil
 }

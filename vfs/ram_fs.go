@@ -118,6 +118,7 @@ func (m *RAMFS) ReadDir(name string) ([]fs.DirEntry, error) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 
+	var names []string
 	var entries []fs.DirEntry
 
 	for filename, f := range m.files {
@@ -131,12 +132,20 @@ func (m *RAMFS) ReadDir(name string) ([]fs.DirEntry, error) {
 			f.mu.RUnlock()
 
 			entries = append(entries, memDirEntry{info})
+			names = append(names, path.Base(filename))
 		}
 	}
 
 	sort.Slice(entries, func(i, j int) bool {
 		return entries[i].Name() < entries[j].Name()
 	})
+
+	if m.log != nil {
+		m.log.Info("ReadDir",
+			slog.String("name", name),
+			slog.Any("result", names),
+		)
+	}
 
 	return entries, nil
 }

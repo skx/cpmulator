@@ -151,18 +151,40 @@ func (h *HostFS) Create(name string) (File, error) {
 // ReadDir returns details of the files within our filesystem.
 func (h *HostFS) ReadDir(name string) ([]fs.DirEntry, error) {
 
+	// Get the path
 	path, err := h.resolve(name)
 	if err != nil {
 		return nil, err
 	}
 
-	if h.log != nil {
-		h.log.Info("ReadDir",
-			slog.String("name", name),
-			slog.String("path", path))
+	// Read the entries
+	ret, err2 := os.ReadDir(path)
+
+	// Log the result
+	if err2 == nil {
+
+		tmpn := []string{}
+		for _, e := range ret {
+			tmpn = append(tmpn, e.Name())
+		}
+
+		if h.log != nil {
+			h.log.Info("ReadDir",
+				slog.String("name", name),
+				slog.String("path", path),
+				slog.Any("result", tmpn),
+			)
+		}
+	} else {
+		if h.log != nil {
+			h.log.Info("ReadDir",
+				slog.String("name", name),
+				slog.String("path", path),
+				slog.String("error", err2.Error()))
+		}
 	}
 
-	return os.ReadDir(path)
+	return ret, err2
 }
 
 // Rename renames a file.

@@ -100,6 +100,7 @@ func (e *EmbeddedFS) ReadDir(name string) ([]fs.DirEntry, error) {
 	}
 
 	filtered := make([]fs.DirEntry, 0, len(entries))
+	names := []string{}
 
 	for _, entry := range entries {
 		filename := entry.Name()
@@ -115,6 +116,14 @@ func (e *EmbeddedFS) ReadDir(name string) ([]fs.DirEntry, error) {
 		}
 
 		filtered = append(filtered, entry)
+		names = append(names, filename)
+	}
+
+	if e.log != nil {
+		e.log.Info("ReadDir",
+			slog.String("name", name),
+			slog.Any("result", names),
+		)
 	}
 
 	return filtered, nil
