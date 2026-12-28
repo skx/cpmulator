@@ -346,12 +346,12 @@ func BdosSysCallDeleteFile(cpm *CPM) error {
 
 	// Build up the results for logging.
 	tmpn := []any{}
-	for i, name := range matches {
-		tmpn = append(tmpn, slog.String(fmt.Sprintf("match_%d", i), name))
+	for _, name := range matches {
+		tmpn = append(tmpn, name)
 	}
 
 	cpm.log = cpm.log.With(
-		slog.Group("deleted", tmpn...),
+		slog.Any("deleted", tmpn),
 	)
 
 	setResult(cpm, 0x00)
@@ -543,14 +543,12 @@ func BdosSysCallFindFirst(cpm *CPM) error {
 
 	// Build up all the results for logging.
 	tmpn := []any{}
-	for i, e := range res {
-		tmpn = append(tmpn,
-			slog.String(fmt.Sprintf("match_%d", i), e.Name),
-		)
+	for _, e := range res {
+		tmpn = append(tmpn, e.Name)
 	}
 
 	cpm.log = cpm.log.With(
-		slog.Group("matches", tmpn...),
+		slog.Any("matches", tmpn),
 	)
 
 	// Save the remaining results for FindNext.
