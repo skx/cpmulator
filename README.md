@@ -218,7 +218,7 @@ By default input will be read via `termbox` but you may you specify a different 
 
 ## BIOS Extensions
 
-In addition to implementing the standards BDOS and BIOS system-calls I've added a small number of [BIOS extensions](EXTENSIONS.md), these additions allow the ability to change behaviour of the emulator at runtime.
+In addition to implementing the standards BDOS and BIOS system-calls I've added a small number of [BIOS extensions](EXTENSIONS.md), these additions allow changing the behaviour of the emulator at runtime.
 
 Of course making system-calls available is pointless unless something exists to call them, so to that end the CLI emulator embeds a bunch of binaries upon the `A:` which will invoke them.
 
@@ -251,6 +251,32 @@ Run `A:!OUTPUT ansi` to disable the output emulation, or `A:!OUTPUT adm-3a` to r
 You'll see that the [cpm-dist](https://github.com/skx/cpm-dist) repository contains a version of Wordstar, and that behaves differently depending on the selected output handler.  Changing the handler at run-time is a neat bit of behaviour.
 
 There are some options which can change/improve newline handling, I prefer to run `A:!OUTPUT :CR=NONE;LF=BOTH` but you can experiment with "CR" and "LF" separately with the various options (ALL, BOTH, CR, & LF) as you prefer.
+
+
+### Disabling Extension
+
+The `A:!DISABLE` binary allows you to disable the contents of the embedded filesystem which is bundled with our compiled binary, or disable the BIOS extensions, or both.  Run it with no arguments to see the options.
+
+
+### Host Command Setup
+
+You can define a prefix which will send input to the host-system to be executed with the `A:!HOSTCMD` binary, for example here we define the prefix as "`!!`", and that means any input which begins with that prefix will be treated as a command to execute upon the host:
+
+```
+A>!hostcmd !!
+
+A>!!id
+uid=1000(skx) gid=1000(skx) groups=1000(skx),24(cdrom),25(floppy),27(sudo),..1002(microk8s)
+
+A>!hostcmd /clear
+A>!!ls
+!!LS?
+```
+
+
+### Printer Path
+
+When CP/M binaries attempt to send output to a printer this output will be written to a file instead, the `-prn-path` command-line flag can change the path, which otherwise defaults to `print.log`.  The `A:!PRNPATH` binary will also allow you to view/change the path.
 
 
 ### Version Reporting
