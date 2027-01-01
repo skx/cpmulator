@@ -253,7 +253,7 @@ You'll see that the [cpm-dist](https://github.com/skx/cpm-dist) repository conta
 There are some options which can change/improve newline handling, I prefer to run `A:!OUTPUT :CR=NONE;LF=BOTH` but you can experiment with "CR" and "LF" separately with the various options (ALL, BOTH, CR, & LF) as you prefer.
 
 
-### Disabling Extension
+### Disabling Extensions
 
 The `A:!DISABLE` binary allows you to disable the contents of the embedded filesystem which is bundled with our compiled binary, or disable the BIOS extensions, or both.  Run it with no arguments to see the options.
 
