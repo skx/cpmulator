@@ -355,6 +355,8 @@ G:LIHOUSE
   * [https://github.com/jhallen/cpm](https://github.com/jhallen/cpm)
     * Run CP/M commands in Linux/Cygwin with this Z80 / BDOS / ADM-3A emulator.
     * Written in C.
+* Finally I put together some simple CP/M test-cases, to compare various emulators:
+    * [https://github.com/skx/cpm-test](https://github.com/skx/cpm-test)
 
 
 
