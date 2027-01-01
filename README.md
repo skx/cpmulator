@@ -28,13 +28,13 @@ The emulator was designed to allow users to easily run z80 CP/M binaries, for ex
 
 ## Modern?
 
-One of the reasons this is a _modern_ emulator is that it eschews the use of disks, instead normal files and directory are used by the emulator.
+One of the reasons this is a _modern_ emulator is that it eschews the use of disks, instead normal files and directories are used by the emulator.
 
 Early CP/M versions don't have a notion of directories, instead they use "drives" as a means of storing/grouping/filing things.  Traditionally all systems had an `A:` drive, but there might be as many as 16 (`A:`-`P:`).
 
 To make things more ergonomic we try to hide case-distinctions when handling filenames; so for example once you've launched the emulator you can run the binary `example.com` by typing `EXAMPLE` (CP/M traditionally used upper-case for filenames, because the shell converts input into upper-case).
 
-As another ergonomic improvement, within the shell, command-history is available.  You can press `Ctrl-p` to recall the (p)revious entry, or `Ctrl-n` to get the (n)ext.  Finally to allow you to automate common configuration, or setup things, we will automatically execute the file `AUTOEXEC.SUB` if both `A:SUBMIT.COM` and `A:AUTOEXEC.SUB` are present.
+As another ergonomic improvement, within the shell, command-history is available.  You can press `Ctrl-p` to recall the (p)revious entry, or `Ctrl-n` to get the (n)ext.  Finally to allow you to automate initial setup the emulator will execute file `A:AUTOEXEC.SUB` on startup, if both `A:SUBMIT.COM` and `A:AUTOEXEC.SUB` are present.  (Secretly we run "SUBMIT AUTOEXEC\n" on startup; you can perform similar automation via the use of the `-stuff=".."` command-line argument if you wish, which essentially stuffs text into the input-buffer.)
 
 
 
